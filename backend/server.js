@@ -1,0 +1,36 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+require('dotenv').config();
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log('✅ MongoDB connected successfully!');
+    console.log('📦 Database:', mongoose.connection.name);
+    console.log('🌐 Host:', mongoose.connection.host);
+  })
+  .catch(err => {
+    console.log('❌ MongoDB connection failed!');
+    console.log('🔴 Error:', err.message);
+  });
+
+// Routes
+app.use('/api/auth', require('./routes/authRoutes'));
+
+// Test route
+app.get('/', (req, res) => {
+  res.json({
+    server: '✅ Server is running!',
+    database: mongoose.connection.readyState === 1 ? '✅ Connected' : '❌ Not connected',
+    databaseName: mongoose.connection.name
+  });
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
