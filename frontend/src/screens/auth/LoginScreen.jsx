@@ -1,52 +1,74 @@
+import { useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground } from 'react-native';
 import { COLORS, FONTS, SPACING, RADIUS } from '../../constants/theme';
 import cinemaBg from '../../assets/cinema-bg.jpg';
 
 export default function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <ImageBackground
-        source={cinemaBg}
-        style={styles.container}
-        resizeMode="cover"
+      source={cinemaBg}
+      style={styles.container}
+      resizeMode="cover"
     >
-        {/* Dark overlay so text is readable */}
-        <View style={styles.overlay}>
+      <View style={styles.overlay}>
         <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={styles.inner}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.inner}
         >
-        
-
-            {/* Form */}
-            <View style={styles.form}>
+          <View style={styles.form}>
             <Text style={styles.title}>Your Seat Awaits..</Text>
 
             <Text style={styles.label}>Email</Text>
             <TextInput
-                style={styles.input}
-                placeholder="Enter your email"
-                placeholderTextColor={COLORS.textMuted}
-                keyboardType="email-address"
-                autoCapitalize="none"
+              style={styles.input}
+              placeholder="Enter your email"
+              placeholderTextColor={COLORS.textMuted}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
             />
 
             <Text style={styles.label}>Password</Text>
-            <TextInput
-                style={styles.input}
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={styles.passwordInput}
                 placeholder="Enter your password"
                 placeholderTextColor={COLORS.textMuted}
-                secureTextEntry
-            />
-
-            <TouchableOpacity style={styles.loginBtn}>
-                <Text style={styles.loginBtnText}>Login</Text>
-            </TouchableOpacity>
+                secureTextEntry={!showPassword}
+                value={password}
+                onChangeText={setPassword}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeBtn}
+              >
+                <Text style={styles.eyeText}>
+                  {showPassword ? '🙈' : '👁️'}
+                </Text>
+              </TouchableOpacity>
             </View>
 
+            <TouchableOpacity style={styles.loginBtn}>
+              <Text style={styles.loginBtnText}>Login</Text>
+            </TouchableOpacity>
+
+            <View style={styles.registerRow}>
+              <Text style={styles.registerText}>Don't have an account? </Text>
+              <TouchableOpacity>
+                <Text style={styles.registerLink}>Sign Up</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
         </KeyboardAvoidingView>
-        </View>
+      </View>
     </ImageBackground>
-    );
+  );
 }
 
 const styles = StyleSheet.create({
@@ -63,20 +85,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingBottom: SPACING.xl,
   },
-  header: {
-    alignItems: 'center',
-    marginBottom: SPACING.xl,
-  },
-  appName: {
-    fontSize: FONTS.xxl,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-  },
-  subtitle: {
-    fontSize: FONTS.sm,
-    color: COLORS.white,
-    marginTop: 4,
-  },
   form: {
     backgroundColor: 'rgba(26, 26, 46, 0.85)',
     borderRadius: RADIUS.lg,
@@ -85,15 +93,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: FONTS.xxl,
     color: COLORS.white,
-    marginBottom: 4,
+    marginBottom: SPACING.md,
     textAlign: 'center',
     fontFamily: 'CinzelBold',
-  },
-  desc: {
-    fontSize: FONTS.sm,
-    color: COLORS.textMuted,
-    marginBottom: SPACING.lg,
-
   },
   label: {
     fontSize: FONTS.sm,
@@ -111,6 +113,27 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
+  passwordContainer: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(42, 42, 62, 0.9)',
+    borderRadius: RADIUS.sm,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    marginBottom: SPACING.md,
+    alignItems: 'center',
+  },
+  passwordInput: {
+    flex: 1,
+    padding: SPACING.md,
+    fontSize: FONTS.md,
+    color: COLORS.white,
+  },
+  eyeBtn: {
+    padding: SPACING.md,
+  },
+  eyeText: {
+    fontSize: 18,
+  },
   loginBtn: {
     backgroundColor: COLORS.primary,
     borderRadius: RADIUS.sm,
@@ -121,6 +144,22 @@ const styles = StyleSheet.create({
   loginBtnText: {
     color: COLORS.white,
     fontSize: FONTS.md,
+    fontFamily: 'CinzelBold',
+  },
+  registerRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: SPACING.md,
+  },
+  registerText: {
+    color: COLORS.textMuted,
+    fontSize: FONTS.sm,
+    fontFamily: 'CinzelRegular',
+  },
+  registerLink: {
+    color: COLORS.primary,
+    fontSize: FONTS.sm,
     fontFamily: 'CinzelBold',
   },
 });
