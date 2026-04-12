@@ -19,7 +19,7 @@ export default function LoginScreen() {
 
             {/* Form */}
             <View style={styles.form}>
-            <Text style={styles.title}>Your Seat Awaits</Text>
+            <Text style={styles.title}>Your Seat Awaits..</Text>
             <Text style={styles.desc}>Sign in to continue</Text>
 
             <Text style={styles.label}>Email</Text>
@@ -85,21 +85,22 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: FONTS.xxl,
-    fontWeight: 'bold',
     color: COLORS.white,
     marginBottom: 4,
     textAlign: 'center',
+    fontFamily: 'CinzelBold',
   },
   desc: {
     fontSize: FONTS.sm,
     color: COLORS.textMuted,
     marginBottom: SPACING.lg,
+
   },
   label: {
     fontSize: FONTS.sm,
     color: COLORS.textLight,
     marginBottom: SPACING.sm,
-    fontWeight: '500',
+    fontFamily: 'CinzelRegular',
   },
   input: {
     backgroundColor: 'rgba(42, 42, 62, 0.9)',
@@ -121,6 +122,6 @@ const styles = StyleSheet.create({
   loginBtnText: {
     color: COLORS.white,
     fontSize: FONTS.md,
-    fontWeight: 'bold',
+    fontFamily: 'CinzelBold',
   },
 });
