@@ -20,7 +20,6 @@ export default function LoginScreen() {
             {/* Form */}
             <View style={styles.form}>
             <Text style={styles.title}>Your Seat Awaits..</Text>
-            <Text style={styles.desc}>Sign in to continue</Text>
 
             <Text style={styles.label}>Email</Text>
             <TextInput
