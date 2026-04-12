@@ -15,15 +15,11 @@ export default function LoginScreen() {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.inner}
         >
-            {/* Header */}
-            <View style={styles.header}>
-            <Text style={styles.appName}>CinePass</Text>
-            <Text style={styles.subtitle}>Your Movie Ticket App</Text>
-            </View>
+        
 
             {/* Form */}
             <View style={styles.form}>
-            <Text style={styles.title}>Welcome Back</Text>
+            <Text style={styles.title}>Your Seat Awaits</Text>
             <Text style={styles.desc}>Sign in to continue</Text>
 
             <Text style={styles.label}>Email</Text>
@@ -88,10 +84,11 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
   },
   title: {
-    fontSize: FONTS.xl,
+    fontSize: FONTS.xxl,
     fontWeight: 'bold',
     color: COLORS.white,
     marginBottom: 4,
+    textAlign: 'center',
   },
   desc: {
     fontSize: FONTS.sm,
