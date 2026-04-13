@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   },
   inner: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.xl,
   },
