@@ -2,12 +2,42 @@ import { useState } from 'react';
 import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground } from 'react-native';
 import { COLORS, FONTS, SPACING, RADIUS } from '../../constants/theme';
 import cinemaBg from '../../assets/cinema-bg.jpg';
+import API from '../../services/api';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+
+    // Check if fields are empty
+    if (!email || !password) {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await API.post('/auth/login', {
+        email: email.toLowerCase(),
+        password,
+      });
+
+      if (response.data.success) {
+        Alert.alert('Success', `Welcome ${response.data.user.name}!`);
+      }
+
+    } catch (err) {
+      const message = err.response?.data?.message || 'Login failed. Try again.';
+      Alert.alert('Login Failed', message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <ImageBackground
@@ -56,8 +86,12 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={styles.loginBtn}>
-              <Text style={styles.loginBtnText}>Login</Text>
+            <TouchableOpacity style={styles.loginBtn} 
+              onPress={handleLogin}
+              disabled={loading}>
+              <Text style={styles.loginBtnText}>
+                {loading ? 'Logging in...' : 'Login'}
+              </Text>
             </TouchableOpacity>
 
             <View style={styles.registerRow}>
