@@ -96,7 +96,7 @@ export default function LoginScreen() {
 
             <View style={styles.registerRow}>
               <Text style={styles.registerText}>Don't have an account? </Text>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => navigation.navigate('Register')}>
                 <Text style={styles.registerLink}>Sign Up</Text>
               </TouchableOpacity>
             </View>
