@@ -1,13 +1,34 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground } from 'react-native';
+import { useState, useContext } from 'react';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground, Alert, ActivityIndicator } from 'react-native';
 import { COLORS, FONTS, SPACING, RADIUS } from '../../constants/theme';
 import cinemaBg from '../../assets/cinema-bg.jpg';
 import { Ionicons } from '@expo/vector-icons';
+import { AuthContext } from '../../navigation/AuthContext';
+import { authAPI } from '../../services/api';
 
-export default function LoginScreen() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+export default function LoginScreen({ navigation }) {
+  const { login } = useContext(AuthContext);
+  const [email, setEmail] = useState('test@example.com');
+  const [password, setPassword] = useState('123456');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert('Error', 'Please fill all fields');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await authAPI.login(email, password);
+      await login(response.data.token, response.data.user);
+    } catch (error) {
+      Alert.alert('Login Failed', error.response?.data?.message || 'Try again');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <ImageBackground
@@ -56,13 +77,21 @@ export default function LoginScreen() {
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={styles.loginBtn}>
-              <Text style={styles.loginBtnText}>Login</Text>
+            <TouchableOpacity
+              style={[styles.loginBtn, loading && styles.disabled]}
+              onPress={handleLogin}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text style={styles.loginBtnText}>Login</Text>
+              )}
             </TouchableOpacity>
 
             <View style={styles.registerRow}>
               <Text style={styles.registerText}>Don't have an account? </Text>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
                 <Text style={styles.registerLink}>Sign Up</Text>
               </TouchableOpacity>
             </View>
@@ -165,7 +194,10 @@ const styles = StyleSheet.create({
     fontSize: FONTS.sm,
     fontFamily: 'CinzelBold',
   },
+  disabled: {
+    opacity: 0.6,
+  },
   eyeText: {
-  fontSize: 18,
-},
+    fontSize: 18,
+  },
 });
