@@ -1,8 +1,9 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// Replace with your Windows IP
-const API_URL = 'http://192.168.8.152:5000/api';
+// For Android Emulator use 10.0.2.2 to reach host machine
+// For physical device or iOS simulator use 192.168.8.152
+const API_URL = 'http://10.0.2.2:5000/api';
 
 const apiClient = axios.create({
   baseURL: API_URL,
