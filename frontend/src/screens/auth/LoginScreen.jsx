@@ -21,10 +21,28 @@ export default function LoginScreen({ navigation }) {
 
     setLoading(true);
     try {
+      console.log('🔐 Attempting login with:', email);
       const response = await authAPI.login(email, password);
+      console.log('✅ Login successful:', response.data);
       await login(response.data.token, response.data.user);
     } catch (error) {
-      Alert.alert('Login Failed', error.response?.data?.message || 'Try again');
+      console.log('❌ Login error:', error);
+      console.log('Status:', error.response?.status);
+      console.log('Data:', error.response?.data);
+      console.log('Message:', error.message);
+      
+      let errorMsg = 'Try again';
+      if (error.response?.data?.message) {
+        errorMsg = error.response.data.message;
+      } else if (error.message === 'Network Error') {
+        errorMsg = 'Cannot connect to server. Check API URL and ensure backend is running on port 5000';
+      } else if (error.code === 'ECONNREFUSED') {
+        errorMsg = 'Connection refused. Backend not running?';
+      } else if (error.message) {
+        errorMsg = error.message;
+      }
+      
+      Alert.alert('Login Failed', errorMsg);
     } finally {
       setLoading(false);
     }

@@ -19,6 +19,21 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
+// Handle errors
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.log('🔴 API Error:', {
+      message: error.message,
+      status: error.response?.status,
+      data: error.response?.data,
+      code: error.code,
+      url: error.config?.url,
+    });
+    return Promise.reject(error);
+  }
+);
+
 // Auth API
 export const authAPI = {
   signup: async (name, email, password) => {
