@@ -19,3 +19,47 @@ exports.createMovie = async (req, res) => {
     });
   }
 };
+
+// READ ALL - Get all movies
+exports.getAllMovies = async (req, res) => {
+  try {
+    const movies = await Movie.find({ isActive: true });
+
+    res.status(200).json({
+      success: true,
+      count: movies.length,
+      data: movies
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+};
+
+// READ ONE - Get single movie by ID
+exports.getMovieById = async (req, res) => {
+  try {
+    const movie = await Movie.findById(req.params.id);
+
+    if (!movie) {
+      return res.status(404).json({
+        success: false,
+        message: 'Movie not found'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: movie
+    });
+
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+};
