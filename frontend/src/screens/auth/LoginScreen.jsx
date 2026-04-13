@@ -5,7 +5,7 @@ import cinemaBg from '../../assets/cinema-bg.jpg';
 import API from '../../services/api';
 import { Ionicons } from '@expo/vector-icons';
 
-export default function LoginScreen() {
+export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
