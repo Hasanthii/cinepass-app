@@ -1,9 +1,26 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground, Alert, ScrollView } from 'react-native';
+import { useState, useRef, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  ImageBackground,
+  Animated,
+  Dimensions,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, FONTS, SPACING, RADIUS } from '../../constants/theme';
 import API from '../../services/api';
-import cinemaBg from '../../assets/cinema-bg.jpg';
+
+const { width, height } = Dimensions.get('window');
+
+const registerBg = {
+  uri: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=1200&h=2000&fit=crop',
+};
 
 export default function RegisterScreen({ navigation }) {
   const [name, setName] = useState('');
@@ -14,8 +31,34 @@ export default function RegisterScreen({ navigation }) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Animations
+  const opacity = useRef(new Animated.Value(0)).current;
+  const logoY = useRef(new Animated.Value(-20)).current;
+  const formY = useRef(new Animated.Value(30)).current;
+
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.timing(logoY, {
+        toValue: 0,
+        duration: 600,
+        delay: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(formY, {
+        toValue: 0,
+        duration: 600,
+        delay: 400,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
   const handleRegister = async () => {
-    // Validation
     if (!name || !email || !password || !confirmPassword) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
@@ -32,7 +75,6 @@ export default function RegisterScreen({ navigation }) {
       Alert.alert('Error', 'Passwords do not match');
       return;
     }
-
     try {
       setLoading(true);
       const response = await API.post('/auth/register', {
@@ -41,7 +83,6 @@ export default function RegisterScreen({ navigation }) {
         password,
         role: 'user',
       });
-
       if (response.data.success) {
         Alert.alert(
           'Success',
@@ -59,103 +100,166 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <ImageBackground
-      source={cinemaBg}
+      source={registerBg}
       style={styles.container}
       resizeMode="cover"
     >
-      <View style={styles.overlay}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.inner}
-        >
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.form}>
-              <Text style={styles.title}>Join CinePass</Text>
+      {/* Dark overlay */}
+      <View style={styles.overlay} />
 
-              <Text style={styles.label}>Full Name</Text>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Logo */}
+          <Animated.View style={[
+            styles.logoContainer,
+            {
+              opacity,
+              transform: [{ translateY: logoY }]
+            }
+          ]}>
+            <Ionicons name="film-outline" size={32} color="#e50914" />
+            <Text style={styles.logoText}>CinePass</Text>
+          </Animated.View>
+
+          {/* Form */}
+          <Animated.View style={[
+            styles.formContainer,
+            {
+              opacity,
+              transform: [{ translateY: formY }]
+            }
+          ]}>
+            <Text style={styles.title}>Join CinePass</Text>
+            <Text style={styles.subtitle}>Create your account</Text>
+
+            {/* Full Name */}
+            <View style={styles.inputContainer}>
+              <Ionicons
+                name="person-outline"
+                size={20}
+                color="#a0a0a0"
+                style={styles.inputIcon}
+              />
               <TextInput
                 style={styles.input}
-                placeholder="Enter your full name"
-                placeholderTextColor={COLORS.textMuted}
+                placeholder="Full Name"
+                placeholderTextColor="#a0a0a0"
                 value={name}
                 onChangeText={setName}
               />
+            </View>
 
-              <Text style={styles.label}>Email</Text>
+            {/* Email */}
+            <View style={styles.inputContainer}>
+              <Ionicons
+                name="mail-outline"
+                size={20}
+                color="#a0a0a0"
+                style={styles.inputIcon}
+              />
               <TextInput
                 style={styles.input}
-                placeholder="Enter your email"
-                placeholderTextColor={COLORS.textMuted}
-                keyboardType="email-address"
-                autoCapitalize="none"
+                placeholder="Email"
+                placeholderTextColor="#a0a0a0"
                 value={email}
                 onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
               />
-
-              <Text style={styles.label}>Password</Text>
-              <View style={styles.passwordContainer}>
-                <TextInput
-                  style={styles.passwordInput}
-                  placeholder="Min. 6 characters"
-                  placeholderTextColor={COLORS.textMuted}
-                  secureTextEntry={!showPassword}
-                  value={password}
-                  onChangeText={setPassword}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowPassword(!showPassword)}
-                  style={styles.eyeBtn}
-                >
-                  <Ionicons
-                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                    size={22}
-                    color={COLORS.textMuted}
-                  />
-                </TouchableOpacity>
-              </View>
-
-              <Text style={styles.label}>Confirm Password</Text>
-              <View style={styles.passwordContainer}>
-                <TextInput
-                  style={styles.passwordInput}
-                  placeholder="Re-enter your password"
-                  placeholderTextColor={COLORS.textMuted}
-                  secureTextEntry={!showConfirmPassword}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                />
-                <TouchableOpacity
-                  onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                  style={styles.eyeBtn}
-                >
-                  <Ionicons
-                    name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
-                    size={22}
-                    color={COLORS.textMuted}
-                  />
-                </TouchableOpacity>
-              </View>
-
-              <TouchableOpacity
-                style={styles.registerBtn}
-                onPress={handleRegister}
-                disabled={loading}
-              >
-                <Text style={styles.registerBtnText}>
-                  {loading ? 'Creating Account...' : 'Create Account'}
-                </Text>
-              </TouchableOpacity>
-
-              <View style={styles.loginRow}>
-                <Text style={styles.loginText}>Already have an account? </Text>
-                <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-                  <Text style={styles.loginLink}>Login</Text>
-                </TouchableOpacity>
-              </View>
             </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </View>
+
+            {/* Password */}
+            <View style={styles.inputContainer}>
+              <Ionicons
+                name="lock-closed-outline"
+                size={20}
+                color="#a0a0a0"
+                style={styles.inputIcon}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Password"
+                placeholderTextColor="#a0a0a0"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+              />
+              <TouchableOpacity
+                onPress={() => setShowPassword(!showPassword)}
+                style={styles.eyeBtn}
+              >
+                <Ionicons
+                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color="#a0a0a0"
+                />
+              </TouchableOpacity>
+            </View>
+
+            {/* Confirm Password */}
+            <View style={styles.inputContainer}>
+              <Ionicons
+                name="lock-closed-outline"
+                size={20}
+                color="#a0a0a0"
+                style={styles.inputIcon}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Confirm Password"
+                placeholderTextColor="#a0a0a0"
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry={!showConfirmPassword}
+              />
+              <TouchableOpacity
+                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                style={styles.eyeBtn}
+              >
+                <Ionicons
+                  name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color="#a0a0a0"
+                />
+              </TouchableOpacity>
+            </View>
+
+            {/* Register Button */}
+            <TouchableOpacity
+              style={styles.registerBtn}
+              onPress={handleRegister}
+              disabled={loading}
+              activeOpacity={0.9}
+            >
+              <Text style={styles.registerBtnText}>
+                {loading ? 'CREATING...' : 'CREATE ACCOUNT'}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Login Link */}
+            <View style={styles.loginRow}>
+              <Text style={styles.loginText}>
+                Already have an account?{' '}
+              </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Login')}
+              >
+                <Text style={styles.loginLink}>Sign In</Text>
+              </TouchableOpacity>
+            </View>
+
+          </Animated.View>
+
+          <View style={styles.bottomSpace} />
+
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ImageBackground>
   );
 }
@@ -165,87 +269,100 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(10, 10, 26, 0.92)',
   },
-  inner: {
+  keyboardView: {
     flex: 1,
-    justifyContent: 'flex-end',
-    paddingHorizontal: SPACING.lg,
-    paddingVertical: SPACING.xl,
   },
-  form: {
-    backgroundColor: 'rgba(26, 26, 46, 0.85)',
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 32,
+    paddingTop: 60,
+    paddingBottom: 40,
+  },
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 16,
+  },
+  logoText: {
+    fontSize: 24,
+    color: '#ffffff',
+    fontFamily: 'CinzelBold',
+    letterSpacing: 2,
+  },
+  formContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingTop: height * 0.08,
   },
   title: {
-    fontSize: FONTS.xxl,
-    color: COLORS.white,
-    marginBottom: SPACING.md,
-    textAlign: 'center',
+    fontSize: 36,
+    color: '#ffffff',
     fontFamily: 'CinzelBold',
+    marginBottom: 8,
   },
-  label: {
-    fontSize: FONTS.sm,
-    color: COLORS.textLight,
-    marginBottom: SPACING.sm,
+  subtitle: {
+    fontSize: 16,
+    color: '#a0a0a0',
+    letterSpacing: 4,
+    marginBottom: 40,
     fontFamily: 'CinzelRegular',
   },
-  input: {
-    backgroundColor: 'rgba(42, 42, 62, 0.9)',
-    borderRadius: RADIUS.sm,
-    padding: SPACING.md,
-    fontSize: FONTS.md,
-    color: COLORS.white,
-    marginBottom: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  passwordContainer: {
+  inputContainer: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(42, 42, 62, 0.9)',
-    borderRadius: RADIUS.sm,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    marginBottom: SPACING.md,
     alignItems: 'center',
+    backgroundColor: 'rgba(26, 26, 46, 0.8)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    marginBottom: 16,
+    paddingHorizontal: 16,
   },
-  passwordInput: {
+  inputIcon: {
+    marginRight: 12,
+  },
+  input: {
     flex: 1,
-    padding: SPACING.md,
-    fontSize: FONTS.md,
-    color: COLORS.white,
+    color: '#ffffff',
+    fontSize: 16,
+    paddingVertical: 16,
   },
   eyeBtn: {
-    padding: SPACING.md,
+    padding: 4,
   },
   registerBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.sm,
-    padding: SPACING.md,
+    backgroundColor: '#e50914',
+    borderRadius: 16,
+    paddingVertical: 16,
     alignItems: 'center',
-    marginTop: SPACING.sm,
+    marginTop: 8,
+    marginBottom: 24,
   },
   registerBtnText: {
-    color: COLORS.white,
-    fontSize: FONTS.md,
+    color: '#ffffff',
+    fontSize: 16,
     fontFamily: 'CinzelBold',
+    letterSpacing: 4,
   },
   loginRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: SPACING.md,
   },
   loginText: {
-    color: COLORS.textMuted,
-    fontSize: FONTS.sm,
+    color: '#a0a0a0',
+    fontSize: 14,
     fontFamily: 'CinzelRegular',
   },
   loginLink: {
-    color: COLORS.primary,
-    fontSize: FONTS.sm,
+    color: '#e50914',
+    fontSize: 14,
     fontFamily: 'CinzelBold',
+  },
+  bottomSpace: {
+    height: 40,
   },
 });
