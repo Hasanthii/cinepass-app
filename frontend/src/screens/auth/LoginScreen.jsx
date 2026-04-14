@@ -1,9 +1,26 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground, Alert } from 'react-native';
-import { COLORS, FONTS, SPACING, RADIUS } from '../../constants/theme';
-import cinemaBg from '../../assets/cinema-bg.jpg';
-import API from '../../services/api';
+import { useState, useRef, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  ImageBackground,
+  Animated,
+  Dimensions,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import API from '../../services/api';
+
+const { width, height } = Dimensions.get('window');
+
+const cinemaBg = {
+  uri: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&h=2000&fit=crop',
+};
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
@@ -11,26 +28,47 @@ export default function LoginScreen({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleLogin = async () => {
+  // Animations
+  const opacity = useRef(new Animated.Value(0)).current;
+  const logoY = useRef(new Animated.Value(-20)).current;
+  const formY = useRef(new Animated.Value(30)).current;
 
-    // Check if fields are empty
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.timing(logoY, {
+        toValue: 0,
+        duration: 600,
+        delay: 200,
+        useNativeDriver: true,
+      }),
+      Animated.timing(formY, {
+        toValue: 0,
+        duration: 600,
+        delay: 400,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, []);
+
+  const handleLogin = async () => {
     if (!email || !password) {
       Alert.alert('Error', 'Please fill in all fields');
       return;
     }
-
     try {
       setLoading(true);
-
       const response = await API.post('/auth/login', {
         email: email.toLowerCase(),
         password,
       });
-
       if (response.data.success) {
         Alert.alert('Success', `Welcome ${response.data.user.name}!`);
       }
-
     } catch (err) {
       const message = err.response?.data?.message || 'Login failed. Try again.';
       Alert.alert('Login Failed', message);
@@ -45,65 +83,118 @@ export default function LoginScreen({ navigation }) {
       style={styles.container}
       resizeMode="cover"
     >
-      <View style={styles.overlay}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.inner}
+      {/* Dark gradient overlay */}
+      <View style={styles.overlay} />
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardView}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
         >
-          <View style={styles.form}>
-            <Text style={styles.title}>Your Seat Awaits..</Text>
+          {/* Logo at top */}
+          <Animated.View style={[
+            styles.logoContainer,
+            {
+              opacity,
+              transform: [{ translateY: logoY }]
+            }
+          ]}>
+            <Ionicons name="film-outline" size={32} color="#e50914" />
+            <Text style={styles.logoText}>CinePass</Text>
+          </Animated.View>
 
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your email"
-              placeholderTextColor={COLORS.textMuted}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              value={email}
-              onChangeText={setEmail}
-            />
+          {/* Form in middle */}
+          <Animated.View style={[
+            styles.formContainer,
+            {
+              opacity,
+              transform: [{ translateY: formY }]
+            }
+          ]}>
+            <Text style={styles.title}>Welcome Back</Text>
+            <Text style={styles.subtitle}>Your Seat Awaits</Text>
 
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.passwordContainer}>
+            {/* Email Input */}
+            <View style={styles.inputContainer}>
+              <Ionicons
+                name="mail-outline"
+                size={20}
+                color="#a0a0a0"
+                style={styles.inputIcon}
+              />
               <TextInput
-                style={styles.passwordInput}
-                placeholder="Enter your password"
-                placeholderTextColor={COLORS.textMuted}
-                secureTextEntry={!showPassword}
+                style={styles.input}
+                placeholder="Email"
+                placeholderTextColor="#a0a0a0"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+              />
+            </View>
+
+            {/* Password Input */}
+            <View style={styles.inputContainer}>
+              <Ionicons
+                name="lock-closed-outline"
+                size={20}
+                color="#a0a0a0"
+                style={styles.inputIcon}
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Password"
+                placeholderTextColor="#a0a0a0"
                 value={password}
                 onChangeText={setPassword}
+                secureTextEntry={!showPassword}
               />
               <TouchableOpacity
                 onPress={() => setShowPassword(!showPassword)}
                 style={styles.eyeBtn}
-                >
+              >
                 <Ionicons
-                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                    size={22}
-                    color={COLORS.textMuted}
+                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                  size={20}
+                  color="#a0a0a0"
                 />
               </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={styles.loginBtn} 
+            {/* Login Button */}
+            <TouchableOpacity
+              style={styles.loginBtn}
               onPress={handleLogin}
-              disabled={loading}>
+              disabled={loading}
+              activeOpacity={0.9}
+            >
               <Text style={styles.loginBtnText}>
-                {loading ? 'Logging in...' : 'Login'}
+                {loading ? 'SIGNING IN...' : 'SIGN IN'}
               </Text>
             </TouchableOpacity>
 
+            {/* Register Link */}
             <View style={styles.registerRow}>
-              <Text style={styles.registerText}>Don't have an account? </Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+              <Text style={styles.registerText}>
+                Don't have an account?{' '}
+              </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('Register')}
+              >
                 <Text style={styles.registerLink}>Sign Up</Text>
               </TouchableOpacity>
             </View>
-          </View>
 
-        </KeyboardAvoidingView>
-      </View>
+          </Animated.View>
+
+          {/* Bottom spacing */}
+          <View style={styles.bottomSpace} />
+
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ImageBackground>
   );
 }
@@ -113,93 +204,101 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(10, 10, 26, 0.92)',
   },
-  inner: {
+  keyboardView: {
     flex: 1,
-    justifyContent: 'flex-end',
-    paddingHorizontal: SPACING.lg,
-    paddingBottom: SPACING.xl,
   },
-  form: {
-    backgroundColor: 'rgba(26, 26, 46, 0.85)',
-    borderRadius: RADIUS.lg,
-    padding: SPACING.lg,
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 32,
+    paddingTop: 60,
+    paddingBottom: 40,
+  },
+  logoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 16,
+    marginBottom: 'auto',
+  },
+  logoText: {
+    fontSize: 24,
+    color: '#ffffff',
+    fontFamily: 'CinzelBold',
+    letterSpacing: 2,
+  },
+  formContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingTop: height * 0.15,
   },
   title: {
-    fontSize: FONTS.xxl,
-    color: COLORS.white,
-    marginBottom: SPACING.md,
-    textAlign: 'center',
+    fontSize: 36,
+    color: '#ffffff',
     fontFamily: 'CinzelBold',
+    marginBottom: 8,
   },
-  label: {
-    fontSize: FONTS.sm,
-    color: COLORS.textLight,
-    marginBottom: SPACING.sm,
+  subtitle: {
+    fontSize: 16,
+    color: '#a0a0a0',
+    letterSpacing: 4,
+    marginBottom: 48,
     fontFamily: 'CinzelRegular',
   },
-  input: {
-    backgroundColor: 'rgba(42, 42, 62, 0.9)',
-    borderRadius: RADIUS.sm,
-    padding: SPACING.md,
-    fontSize: FONTS.md,
-    color: COLORS.white,
-    marginBottom: SPACING.md,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  passwordContainer: {
+  inputContainer: {
     flexDirection: 'row',
-    backgroundColor: 'rgba(42, 42, 62, 0.9)',
-    borderRadius: RADIUS.sm,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    marginBottom: SPACING.md,
     alignItems: 'center',
+    backgroundColor: 'rgba(26, 26, 46, 0.8)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    marginBottom: 16,
+    paddingHorizontal: 16,
   },
-  passwordInput: {
+  inputIcon: {
+    marginRight: 12,
+  },
+  input: {
     flex: 1,
-    padding: SPACING.md,
-    fontSize: FONTS.md,
-    color: COLORS.white,
+    color: '#ffffff',
+    fontSize: 16,
+    paddingVertical: 16,
   },
   eyeBtn: {
-    padding: SPACING.md,
-  },
-  eyeText: {
-    fontSize: 18,
+    padding: 4,
   },
   loginBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.sm,
-    padding: SPACING.md,
+    backgroundColor: '#e50914',
+    borderRadius: 16,
+    paddingVertical: 16,
     alignItems: 'center',
-    marginTop: SPACING.sm,
+    marginTop: 8,
+    marginBottom: 24,
   },
   loginBtnText: {
-    color: COLORS.white,
-    fontSize: FONTS.md,
+    color: '#ffffff',
+    fontSize: 16,
     fontFamily: 'CinzelBold',
+    letterSpacing: 4,
   },
   registerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: SPACING.md,
   },
   registerText: {
-    color: COLORS.textMuted,
-    fontSize: FONTS.sm,
+    color: '#a0a0a0',
+    fontSize: 14,
     fontFamily: 'CinzelRegular',
   },
   registerLink: {
-    color: COLORS.primary,
-    fontSize: FONTS.sm,
+    color: '#e50914',
+    fontSize: 14,
     fontFamily: 'CinzelBold',
   },
-  eyeText: {
-  fontSize: 18,
-},
+  bottomSpace: {
+    height: 80,
+  },
 });
