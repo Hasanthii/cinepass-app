@@ -1,75 +1,82 @@
-import { useEffect } from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  withRepeat,
-  withSequence,
-  withDelay,
-  Easing,
-} from 'react-native-reanimated';
+import { useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, Animated, Dimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 const { width, height } = Dimensions.get('window');
 
 export default function SplashScreen({ navigation }) {
-  // Animation values
-  const opacity = useSharedValue(0);
-  const scale = useSharedValue(0.8);
-  const textOpacity = useSharedValue(0);
-  const textY = useSharedValue(20);
-  const subtitleOpacity = useSharedValue(0);
-  const glowSize = useSharedValue(20);
-
-  // Dot animations
-  const dot1Scale = useSharedValue(1);
-  const dot2Scale = useSharedValue(1);
-  const dot3Scale = useSharedValue(1);
+  const opacity = useRef(new Animated.Value(0)).current;
+  const scale = useRef(new Animated.Value(0.8)).current;
+  const textOpacity = useRef(new Animated.Value(0)).current;
+  const subtitleOpacity = useRef(new Animated.Value(0)).current;
+  const dot1Scale = useRef(new Animated.Value(1)).current;
+  const dot2Scale = useRef(new Animated.Value(1)).current;
+  const dot3Scale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    // Main logo animation
-    opacity.value = withTiming(1, { duration: 800 });
-    scale.value = withTiming(1, { duration: 800, easing: Easing.out(Easing.ease) });
-
-    // Glow animation
-    glowSize.value = withRepeat(
-      withSequence(
-        withTiming(40, { duration: 1000 }),
-        withTiming(20, { duration: 1000 })
-      ),
-      -1,
-      true
-    );
+    // Logo animation
+    Animated.parallel([
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scale, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }),
+    ]).start();
 
     // Text animation
-    textOpacity.value = withDelay(300, withTiming(1, { duration: 800 }));
-    textY.value = withDelay(300, withTiming(0, { duration: 800 }));
+    Animated.delay(300, Animated.timing(textOpacity, {
+      toValue: 1,
+      duration: 800,
+      useNativeDriver: true,
+    })).start();
+
+    setTimeout(() => {
+      Animated.timing(textOpacity, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+    }, 300);
 
     // Subtitle animation
-    subtitleOpacity.value = withDelay(1000, withTiming(1, { duration: 800 }));
+    setTimeout(() => {
+      Animated.timing(subtitleOpacity, {
+        toValue: 1,
+        duration: 800,
+        useNativeDriver: true,
+      }).start();
+    }, 1000);
 
     // Dot animations
-    dot1Scale.value = withDelay(600, withRepeat(
-      withSequence(
-        withTiming(1.5, { duration: 750 }),
-        withTiming(1, { duration: 750 })
-      ), -1, true
-    ));
-    dot2Scale.value = withDelay(800, withRepeat(
-      withSequence(
-        withTiming(1.5, { duration: 750 }),
-        withTiming(1, { duration: 750 })
-      ), -1, true
-    ));
-    dot3Scale.value = withDelay(1000, withRepeat(
-      withSequence(
-        withTiming(1.5, { duration: 750 }),
-        withTiming(1, { duration: 750 })
-      ), -1, true
-    ));
+    const animateDot = (dot, delay) => {
+      setTimeout(() => {
+        Animated.loop(
+          Animated.sequence([
+            Animated.timing(dot, {
+              toValue: 1.5,
+              duration: 750,
+              useNativeDriver: true,
+            }),
+            Animated.timing(dot, {
+              toValue: 1,
+              duration: 750,
+              useNativeDriver: true,
+            }),
+          ])
+        ).start();
+      }, delay);
+    };
 
-    // Navigate to Login after 3 seconds
+    animateDot(dot1Scale, 600);
+    animateDot(dot2Scale, 800);
+    animateDot(dot3Scale, 1000);
+
+    // Navigate after 3 seconds
     const timer = setTimeout(() => {
       navigation.replace('Login');
     }, 3000);
@@ -77,40 +84,9 @@ export default function SplashScreen({ navigation }) {
     return () => clearTimeout(timer);
   }, []);
 
-  // Animated styles
-  const logoStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ scale: scale.value }],
-  }));
-
-  const textStyle = useAnimatedStyle(() => ({
-    opacity: textOpacity.value,
-    transform: [{ translateY: textY.value }],
-  }));
-
-  const subtitleStyle = useAnimatedStyle(() => ({
-    opacity: subtitleOpacity.value,
-  }));
-
-  const dot1Style = useAnimatedStyle(() => ({
-    transform: [{ scale: dot1Scale.value }],
-    opacity: dot1Scale.value > 1 ? 1 : 0.5,
-  }));
-
-  const dot2Style = useAnimatedStyle(() => ({
-    transform: [{ scale: dot2Scale.value }],
-    opacity: dot2Scale.value > 1 ? 1 : 0.5,
-  }));
-
-  const dot3Style = useAnimatedStyle(() => ({
-    transform: [{ scale: dot3Scale.value }],
-    opacity: dot3Scale.value > 1 ? 1 : 0.5,
-  }));
-
   return (
     <View style={styles.container}>
-
-      {/* Background glow effects */}
+      {/* Background glow */}
       <View style={[styles.glow, styles.glowTop]} />
       <View style={[styles.glow, styles.glowBottom]} />
 
@@ -118,28 +94,33 @@ export default function SplashScreen({ navigation }) {
       <View style={styles.content}>
 
         {/* Film icon */}
-        <Animated.View style={[styles.iconContainer, logoStyle]}>
-          <Ionicons
-            name="film-outline"
-            size={96}
-            color="#e50914"
-          />
+        <Animated.View style={[styles.iconContainer, {
+          opacity,
+          transform: [{ scale }]
+        }]}>
+          <Ionicons name="film-outline" size={96} color="#e50914" />
         </Animated.View>
 
         {/* App name */}
-        <Animated.Text style={[styles.appName, textStyle]}>
+        <Animated.Text style={[styles.appName, { opacity: textOpacity }]}>
           CinePass
         </Animated.Text>
 
         {/* Dots */}
         <View style={styles.dotsContainer}>
-          <Animated.View style={[styles.dot, dot1Style]} />
-          <Animated.View style={[styles.dot, dot2Style]} />
-          <Animated.View style={[styles.dot, dot3Style]} />
+          <Animated.View style={[styles.dot, {
+            transform: [{ scale: dot1Scale }]
+          }]} />
+          <Animated.View style={[styles.dot, {
+            transform: [{ scale: dot2Scale }]
+          }]} />
+          <Animated.View style={[styles.dot, {
+            transform: [{ scale: dot3Scale }]
+          }]} />
         </View>
 
         {/* Subtitle */}
-        <Animated.Text style={[styles.subtitle, subtitleStyle]}>
+        <Animated.Text style={[styles.subtitle, { opacity: subtitleOpacity }]}>
           YOUR SEAT AWAITS
         </Animated.Text>
 
@@ -173,21 +154,22 @@ const styles = StyleSheet.create({
   },
   content: {
     alignItems: 'center',
-    gap: 16,
   },
   iconContainer: {
-    marginBottom: 8,
+    marginBottom: 16,
   },
   appName: {
     fontSize: 56,
     color: '#ffffff',
     letterSpacing: 8,
     fontFamily: 'CinzelBold',
+    marginBottom: 16,
   },
   dotsContainer: {
     flexDirection: 'row',
     gap: 8,
     marginTop: 16,
+    marginBottom: 16,
   },
   dot: {
     width: 8,
