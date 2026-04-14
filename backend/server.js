@@ -22,6 +22,7 @@ mongoose.connect(process.env.MONGO_URI)
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/movies', require('./routes/movieRoutes'));
 
+
 // Test route
 app.get('/', (req, res) => {
   res.json({
