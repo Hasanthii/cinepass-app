@@ -11,16 +11,31 @@ import {
     StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import API from '../../services/api';
 
 export default function MovieDetailScreen({ route, navigation }) {
     const { movieId } = route.params;
     const [movie, setMovie] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [isAdmin, setIsAdmin] = useState(false);
 
     useEffect(() => {
+        checkRole();
         fetchMovie();
     }, []);
+
+    const checkRole = async () => {
+        try {
+            const userDataStr = await AsyncStorage.getItem('userData');
+            if (userDataStr) {
+                const userData = JSON.parse(userDataStr);
+                setIsAdmin(userData.role === 'admin');
+            }
+        } catch (err) {
+            console.log('Error reading role', err);
+        }
+    };
 
     const fetchMovie = async () => {
         try {
@@ -101,20 +116,22 @@ export default function MovieDetailScreen({ route, navigation }) {
                     </TouchableOpacity>
 
                     {/* Action buttons */}
-                    <View style={styles.actionBtns}>
-                        <TouchableOpacity
-                            style={styles.editBtn}
-                            onPress={() => navigation.navigate('EditMovie', { movieId })}
-                        >
-                            <Ionicons name="pencil" size={20} color="#fff" />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                            style={styles.deleteBtn}
-                            onPress={handleDelete}
-                        >
-                            <Ionicons name="trash" size={20} color="#fff" />
-                        </TouchableOpacity>
-                    </View>
+                    {isAdmin && (
+                        <View style={styles.actionBtns}>
+                            <TouchableOpacity
+                                style={styles.editBtn}
+                                onPress={() => navigation.navigate('EditMovie', { movieId })}
+                            >
+                                <Ionicons name="pencil" size={20} color="#fff" />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.deleteBtn}
+                                onPress={handleDelete}
+                            >
+                                <Ionicons name="trash" size={20} color="#fff" />
+                            </TouchableOpacity>
+                        </View>
+                    )}
                 </View>
 
                 {/* Movie Info */}
