@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   Image,
   StatusBar,
   RefreshControl,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -18,6 +19,7 @@ export default function MovieListScreen({ navigation }) {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const fetchMovies = async () => {
     try {
@@ -33,7 +35,6 @@ export default function MovieListScreen({ navigation }) {
     }
   };
 
-  // Refresh when screen is focused
   useFocusEffect(
     useCallback(() => {
       fetchMovies();
@@ -44,6 +45,14 @@ export default function MovieListScreen({ navigation }) {
     setRefreshing(true);
     fetchMovies();
   };
+
+  const filteredMovies = useMemo(() => {
+    if (!searchQuery) return movies;
+    return movies.filter(movie => 
+      movie.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      movie.genre.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [movies, searchQuery]);
 
   if (loading) {
     return (
@@ -100,24 +109,43 @@ export default function MovieListScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <Ionicons name="search" size={20} color="#a0a0a0" style={styles.searchIcon} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search movies..."
+          placeholderTextColor="#a0a0a0"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+        {searchQuery.length > 0 && (
+          <TouchableOpacity onPress={() => setSearchQuery('')}>
+            <Ionicons name="close-circle" size={20} color="#a0a0a0" />
+          </TouchableOpacity>
+        )}
+      </View>
+
       {/* Section Title */}
       <Text style={styles.sectionTitle}>Now Showing</Text>
 
       {/* Movie Grid */}
-      {movies.length === 0 ? (
+      {filteredMovies.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Ionicons name="film-outline" size={60} color="#3a3a4e" />
-          <Text style={styles.emptyText}>No movies yet</Text>
-          <TouchableOpacity
-            style={styles.addFirstBtn}
-            onPress={() => navigation.navigate('AddMovie')}
-          >
-            <Text style={styles.addFirstBtnText}>Add First Movie</Text>
-          </TouchableOpacity>
+          <Text style={styles.emptyText}>{searchQuery ? "No movies found" : "No movies yet"}</Text>
+          {!searchQuery && (
+            <TouchableOpacity
+              style={styles.addFirstBtn}
+              onPress={() => navigation.navigate('AddMovie')}
+            >
+              <Text style={styles.addFirstBtnText}>Add First Movie</Text>
+            </TouchableOpacity>
+          )}
         </View>
       ) : (
         <FlatList
-          data={movies}
+          data={filteredMovies}
           renderItem={renderMovie}
           keyExtractor={item => item._id}
           numColumns={2}
@@ -182,6 +210,27 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1a1a2e',
+    marginHorizontal: 20,
+    marginTop: 16,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#2a2a3e',
+    height: 45,
+  },
+  searchIcon: {
+    marginRight: 8,
+  },
+  searchInput: {
+    flex: 1,
+    color: '#ffffff',
+    fontFamily: 'CinzelRegular',
+    fontSize: 14,
   },
   sectionTitle: {
     fontSize: 16,
