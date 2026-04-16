@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,17 +8,16 @@ import {
   ActivityIndicator,
   Image,
   StatusBar,
+  RefreshControl,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import API from '../../services/api';
 
 export default function MovieListScreen({ navigation }) {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchMovies();
-  }, []);
+  const [refreshing, setRefreshing] = useState(false);
 
   const fetchMovies = async () => {
     try {
@@ -30,7 +29,20 @@ export default function MovieListScreen({ navigation }) {
       console.log('Error fetching movies:', err.message);
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
+  };
+
+  // Refresh when screen is focused
+  useFocusEffect(
+    useCallback(() => {
+      fetchMovies();
+    }, [])
+  );
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchMovies();
   };
 
   if (loading) {
@@ -46,10 +58,12 @@ export default function MovieListScreen({ navigation }) {
     <TouchableOpacity
       style={styles.movieCard}
       onPress={() => navigation.navigate('MovieDetail', { movieId: item._id })}
+      activeOpacity={0.8}
     >
       <Image
         source={{
-          uri: item.posterImage || 'https://via.placeholder.com/150x220/1a1a2e/e50914?text=No+Poster'
+          uri: item.posterImage ||
+            'https://via.placeholder.com/150x220/1a1a2e/e50914?text=No+Poster'
         }}
         style={styles.poster}
         resizeMode="cover"
@@ -70,7 +84,7 @@ export default function MovieListScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+      <StatusBar barStyle="light-content" backgroundColor="#0a0a1a" />
 
       {/* Header */}
       <View style={styles.header}>
@@ -86,7 +100,7 @@ export default function MovieListScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      {/* Now Showing Title */}
+      {/* Section Title */}
       <Text style={styles.sectionTitle}>Now Showing</Text>
 
       {/* Movie Grid */}
@@ -94,7 +108,12 @@ export default function MovieListScreen({ navigation }) {
         <View style={styles.emptyContainer}>
           <Ionicons name="film-outline" size={60} color="#3a3a4e" />
           <Text style={styles.emptyText}>No movies yet</Text>
-          <Text style={styles.emptySubText}>Add your first movie!</Text>
+          <TouchableOpacity
+            style={styles.addFirstBtn}
+            onPress={() => navigation.navigate('AddMovie')}
+          >
+            <Text style={styles.addFirstBtnText}>Add First Movie</Text>
+          </TouchableOpacity>
         </View>
       ) : (
         <FlatList
@@ -105,6 +124,13 @@ export default function MovieListScreen({ navigation }) {
           columnWrapperStyle={styles.row}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor="#e50914"
+            />
+          }
         />
       )}
     </View>
@@ -135,6 +161,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 50,
     paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1a1a2e',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -156,12 +184,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 16,
     color: '#ffffff',
     fontFamily: 'CinzelBold',
     paddingHorizontal: 20,
-    marginBottom: 16,
-    letterSpacing: 2,
+    paddingVertical: 16,
+    letterSpacing: 3,
   },
   listContent: {
     paddingHorizontal: 12,
@@ -177,6 +205,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 16,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#2a2a3e',
   },
   poster: {
     width: '100%',
@@ -209,7 +239,7 @@ const styles = StyleSheet.create({
   },
   rating: {
     color: '#e50914',
-    fontSize: 11,
+    fontSize: 10,
     fontFamily: 'CinzelBold',
     borderWidth: 1,
     borderColor: '#e50914',
@@ -221,16 +251,22 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 12,
+    gap: 16,
   },
   emptyText: {
     color: '#ffffff',
     fontSize: 18,
     fontFamily: 'CinzelBold',
   },
-  emptySubText: {
-    color: '#a0a0a0',
+  addFirstBtn: {
+    backgroundColor: '#e50914',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 8,
+  },
+  addFirstBtnText: {
+    color: '#ffffff',
+    fontFamily: 'CinzelBold',
     fontSize: 14,
-    fontFamily: 'CinzelRegular',
   },
 });
