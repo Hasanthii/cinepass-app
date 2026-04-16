@@ -14,6 +14,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import API from '../../services/api';
 
 const { width, height } = Dimensions.get('window');
@@ -67,6 +68,8 @@ export default function LoginScreen({ navigation }) {
         password,
       });
       if (response.data.success) {
+        await AsyncStorage.setItem('userToken', response.data.token);
+        await AsyncStorage.setItem('userData', JSON.stringify(response.data.user));
         Alert.alert('Success', `Welcome ${response.data.user.name}!`);
         navigation.replace('MainTabs');
       }
