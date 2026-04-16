@@ -68,6 +68,7 @@ export default function LoginScreen({ navigation }) {
       });
       if (response.data.success) {
         Alert.alert('Success', `Welcome ${response.data.user.name}!`);
+        navigation.replace('MovieList');
       }
     } catch (err) {
       const message = err.response?.data?.message || 'Login failed. Try again.';
