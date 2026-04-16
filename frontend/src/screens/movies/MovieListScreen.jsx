@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import API from '../../services/api';
 
 export default function MovieListScreen({ navigation }) {
@@ -20,6 +21,19 @@ export default function MovieListScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const checkRole = async () => {
+    try {
+      const userDataStr = await AsyncStorage.getItem('userData');
+      if (userDataStr) {
+        const userData = JSON.parse(userDataStr);
+        setIsAdmin(userData.role === 'admin');
+      }
+    } catch (err) {
+      console.log('Error reading role', err);
+    }
+  };
 
   const fetchMovies = async () => {
     try {
@@ -37,6 +51,7 @@ export default function MovieListScreen({ navigation }) {
 
   useFocusEffect(
     useCallback(() => {
+      checkRole();
       fetchMovies();
     }, [])
   );
@@ -101,12 +116,14 @@ export default function MovieListScreen({ navigation }) {
           <Ionicons name="film-outline" size={28} color="#e50914" />
           <Text style={styles.headerTitle}>CinePass</Text>
         </View>
-        <TouchableOpacity
-          style={styles.addBtn}
-          onPress={() => navigation.navigate('AddMovie')}
-        >
-          <Ionicons name="add" size={24} color="#fff" />
-        </TouchableOpacity>
+        {isAdmin && (
+          <TouchableOpacity
+            style={styles.addBtn}
+            onPress={() => navigation.navigate('AddMovie')}
+          >
+            <Ionicons name="add" size={24} color="#fff" />
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Search Bar */}
@@ -134,7 +151,7 @@ export default function MovieListScreen({ navigation }) {
         <View style={styles.emptyContainer}>
           <Ionicons name="film-outline" size={60} color="#3a3a4e" />
           <Text style={styles.emptyText}>{searchQuery ? "No movies found" : "No movies yet"}</Text>
-          {!searchQuery && (
+          {!searchQuery && isAdmin && (
             <TouchableOpacity
               style={styles.addFirstBtn}
               onPress={() => navigation.navigate('AddMovie')}
