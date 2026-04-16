@@ -8,10 +8,14 @@ const {
   deleteMovie
 } = require('../controllers/movieController');
 
+const { verifyToken, isAdmin } = require('../middleware/authMiddleware');
+
 router.get('/', getAllMovies);
 router.get('/:id', getMovieById);
-router.post('/', createMovie);
-router.put('/:id', updateMovie);
-router.delete('/:id', deleteMovie);
+
+// Protected admin routes
+router.post('/', verifyToken, isAdmin, createMovie);
+router.put('/:id', verifyToken, isAdmin, updateMovie);
+router.delete('/:id', verifyToken, isAdmin, deleteMovie);
 
 module.exports = router;
