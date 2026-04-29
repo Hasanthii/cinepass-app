@@ -10,6 +10,10 @@ import MovieListScreen from './src/screens/movies/MovieListScreen';
 import MovieDetailScreen from './src/screens/movies/MovieDetailScreen';
 import AddMovieScreen from './src/screens/movies/AddMovieScreen';
 import EditMovieScreen from './src/screens/movies/EditMovieScreen';
+import HallListScreen from './src/screens/halls/HallListScreen';
+import AddHallScreen from './src/screens/halls/AddHallScreen';
+import EditHallScreen from './src/screens/halls/EditHallScreen';
+import AddShowtimeScreen from './src/screens/halls/AddShowtimeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 
 const Stack = createNativeStackNavigator();
@@ -70,6 +74,12 @@ export default function App() {
         <Stack.Screen name="MovieDetail" component={MovieDetailScreen} />
         <Stack.Screen name="AddMovie" component={AddMovieScreen} />
         <Stack.Screen name="EditMovie" component={EditMovieScreen} />
+
+        {/* Hall & Showtime Management */}
+        <Stack.Screen name="HallList" component={HallListScreen} />
+        <Stack.Screen name="AddHall" component={AddHallScreen} />
+        <Stack.Screen name="EditHall" component={EditHallScreen} />
+        <Stack.Screen name="AddShowtime" component={AddShowtimeScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
