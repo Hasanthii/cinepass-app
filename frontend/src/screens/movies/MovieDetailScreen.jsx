@@ -92,7 +92,7 @@ export default function MovieDetailScreen({ route, navigation }) {
     return (
         <View style={styles.container}>
             <StatusBar barStyle="light-content" />
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
 
                 {/* Poster */}
                 <View style={styles.posterContainer}>
@@ -185,6 +185,18 @@ export default function MovieDetailScreen({ route, navigation }) {
 
                 </View>
             </ScrollView>
+
+            {/* Entry Point CTA */}
+            <View style={styles.bottomBar}>
+                <TouchableOpacity
+                    style={styles.bottomBtn}
+                    activeOpacity={0.9}
+                    onPress={() => navigation.navigate('HallList', { movieId })}
+                >
+                    <Ionicons name="business-outline" size={18} color="#fff" />
+                    <Text style={styles.bottomBtnText}>SELECT HALL</Text>
+                </TouchableOpacity>
+            </View>
         </View>
     );
 }
@@ -193,6 +205,9 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#0a0a1a',
+    },
+    scrollContent: {
+        paddingBottom: 110,
     },
     loadingContainer: {
         flex: 1,
@@ -327,5 +342,30 @@ const styles = StyleSheet.create({
         color: '#ffffff',
         fontSize: 12,
         fontFamily: 'CinzelRegular',
+    },
+    bottomBar: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        padding: 16,
+        backgroundColor: 'rgba(10,10,26,0.92)',
+        borderTopWidth: 1,
+        borderTopColor: 'rgba(255,255,255,0.08)',
+    },
+    bottomBtn: {
+        backgroundColor: '#e50914',
+        borderRadius: 12,
+        paddingVertical: 16,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+        gap: 10,
+    },
+    bottomBtnText: {
+        color: '#ffffff',
+        fontSize: 14,
+        fontFamily: 'CinzelBold',
+        letterSpacing: 3,
     },
 });
