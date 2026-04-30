@@ -15,6 +15,8 @@ import AddHallScreen from './src/screens/halls/AddHallScreen';
 import EditHallScreen from './src/screens/halls/EditHallScreen';
 import AddShowtimeScreen from './src/screens/halls/AddShowtimeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
+import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -80,6 +82,10 @@ export default function App() {
         <Stack.Screen name="AddHall" component={AddHallScreen} />
         <Stack.Screen name="EditHall" component={EditHallScreen} />
         <Stack.Screen name="AddShowtime" component={AddShowtimeScreen} />
+
+        {/* Seat Management */}
+        <Stack.Screen name="SeatSelection" component={SeatSelectionScreen} />
+        <Stack.Screen name="SeatManagement" component={SeatManagementScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
