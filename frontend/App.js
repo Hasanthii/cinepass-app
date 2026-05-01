@@ -18,35 +18,85 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
 import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
+// Promotions Screens
+import PromotionsScreen from './src/screens/promotions/PromotionsScreen';
+import PromotionDetailScreen from './src/screens/promotions/PromotionDetailScreen';
+import ApplyPromoScreen from './src/screens/promotions/ApplyPromoScreen';
+import AdminPromotionListScreen from './src/screens/admin/promotions/AdminPromotionListScreen';
+import AdminAddPromotionScreen from './src/screens/admin/promotions/AdminAddPromotionScreen';
+import AdminEditPromotionScreen from './src/screens/admin/promotions/AdminEditPromotionScreen';
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function MainTabNavigator() {
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
+      screenOptions={{
         headerShown: false,
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName;
-
-          if (route.name === 'Home') {
-            iconName = focused ? 'home' : 'home-outline';
-          } else if (route.name === 'Profile') {
-            iconName = focused ? 'person' : 'person-outline';
-          }
-
-          return <Ionicons name={iconName} size={size} color={color} />;
+        tabBarStyle: {
+          backgroundColor: '#1a1a2e',
+          borderTopColor: 'rgba(255,255,255,0.1)',
+          borderTopWidth: 0.5,
+          height: 60,
+          paddingBottom: 8,
+          paddingTop: 4,
         },
         tabBarActiveTintColor: '#e50914',
         tabBarInactiveTintColor: '#a0a0a0',
-        tabBarStyle: {
-          backgroundColor: '#1a1a2e',
-          borderTopColor: '#2a2a3e',
+        tabBarLabelStyle: {
+          fontFamily: 'CinzelRegular',
+          fontSize: 10,
         },
-      })}
+      }}
     >
-      <Tab.Screen name="Home" component={MovieListScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen 
+        name="Home" 
+        component={MovieListScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen 
+        name="Search" 
+        component={MovieListScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="search-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen 
+        name="Offers" 
+        component={PromotionsScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="pricetag-outline" size={size} color={color} />
+          ),
+          tabBarBadge: 3,
+          tabBarBadgeStyle: { backgroundColor: '#e50914' },
+        }}
+      />
+      <Tab.Screen 
+        name="Tickets" 
+        component={MovieListScreen} // Placeholder since MyBookingsScreen is missing
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="ticket-outline" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen 
+        name="Profile" 
+        component={ProfileScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-outline" size={size} color={color} />
+          ),
+        }}
+      />
     </Tab.Navigator>
   );
 }
@@ -86,6 +136,17 @@ export default function App() {
         {/* Seat Management */}
         <Stack.Screen name="SeatSelection" component={SeatSelectionScreen} />
         <Stack.Screen name="SeatManagement" component={SeatManagementScreen} />
+
+        {/* Promotions (User) */}
+        <Stack.Screen name="Promotions" component={PromotionsScreen} />
+        <Stack.Screen name="PromotionDetail" component={PromotionDetailScreen} />
+        <Stack.Screen name="ApplyPromo" component={ApplyPromoScreen} />
+
+        {/* Promotions (Admin) */}
+        <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
+        <Stack.Screen name="AdminAddPromotion" component={AdminAddPromotionScreen} />
+        <Stack.Screen name="AdminEditPromotion" component={AdminEditPromotionScreen} />
+
       </Stack.Navigator>
     </NavigationContainer>
   );
