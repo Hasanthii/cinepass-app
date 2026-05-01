@@ -2,7 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, FlatList, Alert, Modal, TextInput, RefreshControl } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import API from '../../../../services/api';
+import API from '../../../services/api';
 
 export default function AdminFeedbackListScreen({ navigation, route }) {
   const [feedbacks, setFeedbacks] = useState([]);
