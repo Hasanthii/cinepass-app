@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-import { useState, useContext, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground, Alert, ActivityIndicator, Dimensions, ScrollView, Animated } from 'react-native';
-import { COLORS, FONTS, SPACING, RADIUS } from '../../constants/theme';
-import cinemaBg from '../../assets/cinema-bg.jpg';
-=======
 import { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -19,7 +13,6 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
->>>>>>> parent of e200b1e (Merge branch 'IT24103528_BookingManagement')
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import API from '../../services/api';
@@ -29,8 +22,6 @@ const { width, height } = Dimensions.get('window');
 const cinemaBg = {
   uri: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&h=2000&fit=crop',
 };
-
-const { width, height } = Dimensions.get('window');
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
