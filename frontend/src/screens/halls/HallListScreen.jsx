@@ -384,10 +384,12 @@ export default function HallListScreen({ navigation, route }) {
                             key={st._id}
                             style={styles.showtimeBtn}
                             onPress={() => {
-                              Alert.alert(
-                                'Showtime',
-                                `${movieTitle}\n${date} • ${st.startTime} - ${st.endTime}`
-                              );
+                              navigation.navigate('SeatSelection', {
+                                showtimeId: st._id,
+                                hallName: hall.name,
+                                showtime: st.startTime,
+                                pricePerSeat: hall.pricePerSeat,
+                              });
                             }}
                             activeOpacity={0.85}
                           >
@@ -405,6 +407,9 @@ export default function HallListScreen({ navigation, route }) {
                             </Text>
                             <Text style={styles.showtimeBtnSub} numberOfLines={1}>
                               {movieTitle}
+                            </Text>
+                            <Text style={styles.showtimeBtnSub2} numberOfLines={1}>
+                              {date ? `${date} • ${st.endTime}` : `${st.endTime}`}
                             </Text>
                           </TouchableOpacity>
                         );
@@ -736,12 +741,27 @@ const styles = StyleSheet.create({
     fontFamily: 'CinzelBold',
     fontSize: 12,
     letterSpacing: 1,
+    flex: 1,
+  },
+  manageSeatsBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+    backgroundColor: '#e50914',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   showtimeBtnSub: {
     marginTop: 6,
     color: '#a0a0a0',
     fontFamily: 'CinzelRegular',
     fontSize: 10,
+  },
+  showtimeBtnSub2: {
+    marginTop: 4,
+    color: '#999999',
+    fontFamily: 'CinzelRegular',
+    fontSize: 9,
   },
   bottomBar: {
     position: 'absolute',

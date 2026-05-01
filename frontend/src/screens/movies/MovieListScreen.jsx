@@ -116,14 +116,6 @@ export default function MovieListScreen({ navigation }) {
           <Ionicons name="film-outline" size={28} color="#e50914" />
           <Text style={styles.headerTitle}>CinePass</Text>
         </View>
-        {isAdmin && (
-          <TouchableOpacity
-            style={styles.addBtn}
-            onPress={() => navigation.navigate('AddMovie')}
-          >
-            <Ionicons name="add" size={24} color="#fff" />
-          </TouchableOpacity>
-        )}
       </View>
 
       {/* Search Bar */}
@@ -151,14 +143,6 @@ export default function MovieListScreen({ navigation }) {
         <View style={styles.emptyContainer}>
           <Ionicons name="film-outline" size={60} color="#3a3a4e" />
           <Text style={styles.emptyText}>{searchQuery ? "No movies found" : "No movies yet"}</Text>
-          {!searchQuery && isAdmin && (
-            <TouchableOpacity
-              style={styles.addFirstBtn}
-              onPress={() => navigation.navigate('AddMovie')}
-            >
-              <Text style={styles.addFirstBtnText}>Add First Movie</Text>
-            </TouchableOpacity>
-          )}
         </View>
       ) : (
         <FlatList
