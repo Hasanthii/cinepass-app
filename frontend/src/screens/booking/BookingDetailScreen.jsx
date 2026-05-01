@@ -170,7 +170,7 @@ export default function BookingDetailScreen({ navigation, route }) {
           </View>
           <SummaryRow label="Number of Seats" value={booking.numberOfSeats} />
           <SummaryRow label="Price per Seat" value={`$${booking.pricePerSeat}`} />
-        </SummaryRow>
+        </View>
 
         {/* Payment Card */}
         <View style={styles.card}>
