@@ -1,2 +1,2 @@
-// export const API_URL = 'http://10.0.2.2:5000/api'; // For Android emulator
-export const API_URL = 'http://localhost:5000/api'; // For iOS or Web
+// export const API_URL = 'http://localhost:5000/api'; // For Local Dev
+export const API_URL = 'https://cinepass-app.onrender.com/api'; // For Render Hosted Backend
