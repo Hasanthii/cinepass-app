@@ -18,6 +18,7 @@ import EditHallScreen from './src/screens/halls/EditHallScreen';
 import AddShowtimeScreen from './src/screens/halls/AddShowtimeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import AdminProfileScreen from './src/screens/AdminProfileScreen';
+import AdminMovieManagementScreen from './src/screens/admin/AdminMovieManagementScreen';
 import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
 import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
@@ -160,6 +161,9 @@ export default function App() {
         <Stack.Screen name="Promotions" component={PromotionsScreen} />
         <Stack.Screen name="PromotionDetail" component={PromotionDetailScreen} />
         <Stack.Screen name="ApplyPromo" component={ApplyPromoScreen} />
+
+        {/* Admin Screens */}
+        <Stack.Screen name="AdminMovieManagement" component={AdminMovieManagementScreen} />
 
         {/* Promotions (Admin) */}
         <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
