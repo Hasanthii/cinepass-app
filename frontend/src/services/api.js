@@ -36,4 +36,18 @@ API.interceptors.response.use(
   }
 );
 
+export const authAPI = {
+  login: (email, password) => API.post('/auth/login', { email, password }),
+  signup: (name, email, password) => API.post('/auth/signup', { name, email, password }),
+};
+
+export const bookingAPI = {
+  getAll: () => API.get('/bookings'),
+  getMy: () => API.get('/bookings/my'),
+  getById: (id) => API.get(`/bookings/${id}`),
+  create: (data) => API.post('/bookings', data),
+  update: (id, data) => API.put(`/bookings/${id}`, data),
+  delete: (id) => API.delete(`/bookings/${id}`),
+};
+
 export default API;
