@@ -50,7 +50,8 @@ function formatDateShort(dateValue) {
   }
 }
 
-export default function HallListScreen({ navigation }) {
+export default function HallListScreen({ navigation, route }) {
+  const movieId = route?.params?.movieId;
   const [halls, setHalls] = useState([]);
   const [showtimesByHall, setShowtimesByHall] = useState({});
   const [loading, setLoading] = useState(true);
@@ -72,25 +73,50 @@ export default function HallListScreen({ navigation }) {
 
   const fetchHallsAndShowtimes = async () => {
     try {
-      const hallsRes = await API.get('/halls');
-      const hallData = hallsRes.data?.success ? hallsRes.data.data : [];
-      setHalls(Array.isArray(hallData) ? hallData : []);
+      // If we came from a MovieDetail, only show halls that have showtimes for that movie
+      // and only include showtimes with availableSeats > 0.
+      if (movieId) {
+        const stRes = await API.get(`/showtimes/movie/${movieId}`);
+        const all = stRes.data?.success ? stRes.data.data : [];
+        const showtimes = (Array.isArray(all) ? all : []).filter(st => (Number(st.availableSeats) || 0) > 0);
 
-      const pairs = await Promise.all(
-        (Array.isArray(hallData) ? hallData : []).map(async (hall) => {
-          try {
-            const stRes = await API.get(`/showtimes/hall/${hall._id}`);
-            const list = stRes.data?.success ? stRes.data.data : [];
-            return [hall._id, Array.isArray(list) ? list : []];
-          } catch {
-            return [hall._id, []];
+        const hallsMap = new Map();
+        const byHall = {};
+        for (const st of showtimes) {
+          const hall = st.hall;
+          if (hall && hall._id) {
+            hallsMap.set(hall._id, hall);
+            if (!byHall[hall._id]) byHall[hall._id] = [];
+            byHall[hall._id].push(st);
           }
-        })
-      );
+        }
 
-      const map = {};
-      for (const [hallId, list] of pairs) map[hallId] = list;
-      setShowtimesByHall(map);
+        const hallList = Array.from(hallsMap.values());
+        setHalls(hallList);
+        setShowtimesByHall(byHall);
+      } else {
+        const hallsRes = await API.get('/halls');
+        const hallData = hallsRes.data?.success ? hallsRes.data.data : [];
+        setHalls(Array.isArray(hallData) ? hallData : []);
+
+        const pairs = await Promise.all(
+          (Array.isArray(hallData) ? hallData : []).map(async (hall) => {
+            try {
+              const stRes = await API.get(`/showtimes/hall/${hall._id}`);
+              const list = stRes.data?.success ? stRes.data.data : [];
+              // keep only showtimes with seats available
+              const filtered = (Array.isArray(list) ? list : []).filter(st => (Number(st.availableSeats) || 0) > 0);
+              return [hall._id, filtered];
+            } catch {
+              return [hall._id, []];
+            }
+          })
+        );
+
+        const map = {};
+        for (const [hallId, list] of pairs) map[hallId] = list;
+        setShowtimesByHall(map);
+      }
     } catch (err) {
       Alert.alert('Error', err.response?.data?.message || 'Failed to load halls');
     } finally {
@@ -113,6 +139,54 @@ export default function HallListScreen({ navigation }) {
   const onRefresh = () => {
     setRefreshing(true);
     fetchHallsAndShowtimes();
+  };
+
+  const confirmDeleteHall = (hall) => {
+    Alert.alert(
+      'Delete Hall',
+      `Are you sure you want to delete "${hall.name}"?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await API.delete(`/halls/${hall._id}`);
+              Alert.alert('Success', 'Hall deleted successfully');
+              fetchHallsAndShowtimes();
+            } catch (err) {
+              Alert.alert('Error', err.response?.data?.message || 'Failed to delete hall');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const confirmDeleteShowtime = (showtime) => {
+    const movieTitle = showtime.movie?.title || 'Movie';
+    const date = formatDateShort(showtime.date);
+    Alert.alert(
+      'Delete Showtime',
+      `Delete this showtime?\n\n${movieTitle}\n${date} • ${showtime.startTime} - ${showtime.endTime}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await API.delete(`/showtimes/${showtime._id}`);
+              Alert.alert('Success', 'Showtime deleted successfully');
+              fetchHallsAndShowtimes();
+            } catch (err) {
+              Alert.alert('Error', err.response?.data?.message || 'Failed to delete showtime');
+            }
+          },
+        },
+      ]
+    );
   };
 
   const selectedHall = useMemo(
@@ -156,7 +230,9 @@ export default function HallListScreen({ navigation }) {
       {halls.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Ionicons name="business-outline" size={60} color="#3a3a4e" />
-          <Text style={styles.emptyText}>No halls yet</Text>
+          <Text style={styles.emptyText}>
+            {movieId ? 'No available halls for this movie' : 'No halls yet'}
+          </Text>
           {isAdmin && (
             <TouchableOpacity
               style={styles.addFirstBtn}
@@ -267,17 +343,27 @@ export default function HallListScreen({ navigation }) {
                   <View style={styles.showtimeHeaderRow}>
                     <Text style={styles.showtimeTitle}>Showtime Slots</Text>
                     {isAdmin && (
-                      <TouchableOpacity
-                        onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
-                        style={styles.editBtn}
-                      >
-                        <Ionicons name="create-outline" size={18} color="#fff" />
-                      </TouchableOpacity>
+                      <View style={styles.adminActions}>
+                        <TouchableOpacity
+                          onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
+                          style={styles.editBtn}
+                        >
+                          <Ionicons name="create-outline" size={18} color="#fff" />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => confirmDeleteHall(hall)}
+                          style={styles.deleteBtn}
+                        >
+                          <Ionicons name="trash-outline" size={18} color="#fff" />
+                        </TouchableOpacity>
+                      </View>
                     )}
                   </View>
 
                   {showtimes.length === 0 ? (
-                    <Text style={styles.emptySmallText}>No showtimes for this hall yet</Text>
+                    <Text style={styles.emptySmallText}>
+                      {movieId ? 'No available showtimes for this movie' : 'No showtimes for this hall yet'}
+                    </Text>
                   ) : (
                     <View style={styles.showtimeGrid}>
                       {showtimes.slice(0, 4).map((st) => {
@@ -292,6 +378,9 @@ export default function HallListScreen({ navigation }) {
                                 'Showtime',
                                 `${movieTitle}\n${date} • ${st.startTime} - ${st.endTime}`
                               );
+                            }}
+                            onLongPress={() => {
+                              if (isAdmin) confirmDeleteShowtime(st);
                             }}
                             activeOpacity={0.85}
                           >
@@ -534,6 +623,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 16,
   },
+  adminActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
   showtimeTitle: {
     color: '#ffffff',
     fontFamily: 'CinzelBold',
@@ -547,6 +641,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#e50914',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  deleteBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(229, 9, 20, 0.75)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   emptySmallText: {
     marginTop: 10,
