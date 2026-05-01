@@ -53,13 +53,12 @@ const seatSchema = new mongoose.Schema(
 seatSchema.index({ showtime: 1, seatCode: 1 }, { unique: true });
 seatSchema.index({ showtime: 1, row: 1, seatNumber: 1 }, { unique: true });
 
-seatSchema.pre('save', function (next) {
+seatSchema.pre('save', async function () {
   if (this.isNew || this.isModified('row') || this.isModified('seatNumber')) {
     const row = (this.row || '').toString().trim().toUpperCase();
     this.row = row;
     this.seatCode = `${row}${this.seatNumber}`;
   }
-  next();
 });
 
 module.exports = mongoose.model('Seat', seatSchema);
