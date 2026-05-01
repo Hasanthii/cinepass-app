@@ -22,6 +22,14 @@ import AdminMovieManagementScreen from './src/screens/admin/AdminMovieManagement
 import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
 import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
+// Booking & Payment Screens
+import BookingConfirmScreen from './src/screens/booking/BookingConfirmScreen';
+import BookingSuccessScreen from './src/screens/booking/BookingSuccessScreen';
+import MyBookingsScreen from './src/screens/booking/MyBookingsScreen';
+import BookingDetailScreen from './src/screens/booking/BookingDetailScreen';
+import AdminBookingsScreen from './src/screens/booking/AdminBookingsScreen';
+import PaymentHistoryScreen from './src/screens/payment/PaymentHistoryScreen';
+
 // Promotions Screens
 import PromotionsScreen from './src/screens/promotions/PromotionsScreen';
 import PromotionDetailScreen from './src/screens/promotions/PromotionDetailScreen';
@@ -48,7 +56,7 @@ function MainTabNavigator() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem('userData').then((stored) => {
+    AsyncStorage.getItem('user').then((stored) => {
       if (stored) {
         const user = JSON.parse(stored);
         setIsAdmin(user?.role === 'admin');
@@ -107,7 +115,7 @@ function MainTabNavigator() {
       />
       <Tab.Screen 
         name="Tickets" 
-        component={MovieListScreen} // Placeholder since MyBookingsScreen is missing
+        component={MyBookingsScreen}
         options={{
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="ticket-outline" size={size} color={color} />
@@ -191,6 +199,14 @@ export default function App() {
         <Stack.Screen name="AdminFeedbackList" component={AdminFeedbackListScreen} />
         <Stack.Screen name="AdminFeedbackDetail" component={AdminFeedbackDetailScreen} />
         <Stack.Screen name="AdminFeedbackReply" component={AdminFeedbackReplyScreen} />
+
+        {/* Booking & Payment */}
+        <Stack.Screen name="BookingConfirm" component={BookingConfirmScreen} />
+        <Stack.Screen name="BookingSuccess" component={BookingSuccessScreen} />
+        <Stack.Screen name="MyBookings" component={MyBookingsScreen} />
+        <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />
+        <Stack.Screen name="AdminBookings" component={AdminBookingsScreen} />
+        <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
 
       </Stack.Navigator>
     </NavigationContainer>

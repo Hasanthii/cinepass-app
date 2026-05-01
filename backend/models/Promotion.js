@@ -100,7 +100,7 @@ promotionSchema.virtual('remainingUses').get(function() {
   return this.usageLimit - this.usageCount;
 });
 
-promotionSchema.pre('save', function(next) {
+promotionSchema.pre('save', async function () {
   if (this.promoCode) {
     this.promoCode = this.promoCode.toUpperCase().trim();
   }
@@ -108,7 +108,6 @@ promotionSchema.pre('save', function(next) {
   if (this.description) this.description = this.description.trim();
   if (this.badge) this.badge = this.badge.trim();
   if (this.bannerImage) this.bannerImage = this.bannerImage.trim();
-  next();
 });
 
 module.exports = mongoose.model('Promotion', promotionSchema);

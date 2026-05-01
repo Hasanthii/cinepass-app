@@ -68,8 +68,8 @@ export default function LoginScreen({ navigation }) {
         password,
       });
       if (response.data.success) {
-        await AsyncStorage.setItem('userToken', response.data.token);
-        await AsyncStorage.setItem('userData', JSON.stringify(response.data.user));
+        await AsyncStorage.setItem('token', response.data.token);
+        await AsyncStorage.setItem('user', JSON.stringify(response.data.user));
         Alert.alert('Success', `Welcome ${response.data.user.name}!`);
         navigation.replace('MainTabs');
       }

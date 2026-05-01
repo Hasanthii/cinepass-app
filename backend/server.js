@@ -26,6 +26,9 @@ app.use('/api/showtimes', require('./routes/showtimeRoutes'));
 app.use('/api/seats', require('./routes/seatRoutes'));
 app.use('/api/promotions', require('./routes/promotionRoutes'));
 app.use('/api/feedback', require('./routes/feedbackRoutes'));
+app.use('/api/bookings', require('./routes/bookingRoutes'));
+app.use('/api/payments', require('./routes/paymentRoutes'));
+
 
 
 // Test route
