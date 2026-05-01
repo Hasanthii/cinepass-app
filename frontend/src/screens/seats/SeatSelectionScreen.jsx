@@ -77,31 +77,21 @@ export default function SeatSelectionScreen({ navigation, route }) {
     });
   };
 
-  const confirmBooking = async () => {
+  const confirmBooking = () => {
     if (selectedSeats.length === 0 || !showtimeId) return;
-    try {
-      setConfirming(true);
-      let userId = null;
-      try {
-        const userDataStr = await AsyncStorage.getItem('userData');
-        if (userDataStr) userId = JSON.parse(userDataStr)?.id || null;
-      } catch {
-        userId = null;
-      }
-
-      const seatIds = selectedSeats.map((s) => s._id);
-      const res = await API.post('/seats/book', { seatIds, userId });
-      if (res.data?.success) {
-        Alert.alert('Booking Confirmed', `Seats: ${selectedCodes.join(', ')}\nTotal: $${totalPrice}`);
-        await fetchSeats();
-      } else {
-        Alert.alert('Error', res.data?.message || 'Booking failed');
-      }
-    } catch (err) {
-      Alert.alert('Error', err.response?.data?.message || 'Booking failed');
-    } finally {
-      setConfirming(false);
-    }
+    
+    navigation.navigate('BookingConfirm', {
+      movieTitle: route.params.movieTitle,
+      hallName: route.params.hallName,
+      showtime: route.params.showtime,
+      showDate: route.params.showDate,
+      selectedSeats: selectedSeats,
+      pricePerSeat: route.params.pricePerSeat,
+      totalAmount: selectedSeats.length * route.params.pricePerSeat,
+      showtimeId: route.params.showtimeId,
+      hallId: route.params.hallId,
+      movieId: route.params.movieId,
+    });
   };
 
   if (loading) {
