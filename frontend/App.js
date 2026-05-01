@@ -1,26 +1,8 @@
-import { useContext, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useFonts, Cinzel_400Regular, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
-<<<<<<< HEAD
-import { AuthProvider, AuthContext } from './src/navigation/AuthContext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Ionicons } from '@expo/vector-icons';
-
-// Auth Screens
-import LoginScreen from './src/screens/auth/LoginScreen';
-import SignupScreen from './src/screens/auth/SignupScreen';
-
-// Core Screens
-import MovieListScreen from './src/screens/movies/MovieListScreen';
-import PromotionsScreen from './src/screens/promotions/PromotionsScreen';
-import ProfileScreen from './src/screens/ProfileScreen';
-import AdminProfileScreen from './src/screens/AdminProfileScreen';
-
-// App Screens
-import BookingScreen from './src/screens/booking/BookingScreen';
-=======
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import SplashScreen from './src/screens/SplashScreen';
@@ -37,7 +19,6 @@ import AddShowtimeScreen from './src/screens/halls/AddShowtimeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import AdminProfileScreen from './src/screens/AdminProfileScreen';
 import AdminMovieManagementScreen from './src/screens/admin/AdminMovieManagementScreen';
->>>>>>> parent of e200b1e (Merge branch 'IT24103528_BookingManagement')
 import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
 import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
