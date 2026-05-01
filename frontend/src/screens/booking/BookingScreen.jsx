@@ -25,7 +25,7 @@ export default function BookingScreen({ navigation }) {
   const fetchBookings = async () => {
     try {
       const response = await bookingAPI.getAll();
-      setBookings(response.data);
+      setBookings(response.data.data || []);
     } catch (error) {
       console.error('Error fetching bookings:', error);
     } finally {
