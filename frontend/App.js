@@ -1,14 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useContext, useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useFonts, Cinzel_400Regular, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
 import { AuthProvider, AuthContext } from './src/navigation/AuthContext';
-import { useContext } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@expo/vector-icons';
 
 // Auth Screens
 import LoginScreen from './src/screens/auth/LoginScreen';
 import SignupScreen from './src/screens/auth/SignupScreen';
+
+// Core Screens
+import MovieListScreen from './src/screens/movies/MovieListScreen';
+import PromotionsScreen from './src/screens/promotions/PromotionsScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import AdminProfileScreen from './src/screens/AdminProfileScreen';
 
 // App Screens
 import BookingScreen from './src/screens/booking/BookingScreen';
