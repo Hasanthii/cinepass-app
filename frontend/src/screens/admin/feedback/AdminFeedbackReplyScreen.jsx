@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import API from '../../../../services/api';
+import API from '../../../services/api';
 
 export default function AdminFeedbackReplyScreen({ navigation, route }) {
   const { feedbackId, existingReply } = route.params;
