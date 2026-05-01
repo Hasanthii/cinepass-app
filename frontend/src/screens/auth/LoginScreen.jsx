@@ -1,10 +1,12 @@
 import { useState, useContext } from 'react';
-import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground, Alert, ActivityIndicator, Dimensions } from 'react-native';
 import { COLORS, FONTS, SPACING, RADIUS } from '../../constants/theme';
 import cinemaBg from '../../assets/cinema-bg.jpg';
 import { Ionicons } from '@expo/vector-icons';
 import { AuthContext } from '../../navigation/AuthContext';
 import { authAPI } from '../../services/api';
+
+const { width, height } = Dimensions.get('window');
 
 export default function LoginScreen({ navigation }) {
   const { login } = useContext(AuthContext);
