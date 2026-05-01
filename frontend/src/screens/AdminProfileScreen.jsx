@@ -52,11 +52,20 @@ const MODULES = [
     iconBg: 'rgba(250,204,21,0.15)',
     route: 'AdminPromotionList', // Stack screen name
   },
+  {
+    id: 'feedback',
+    title: 'Feedback & Reviews',
+    subtitle: 'Manage user feedback',
+    icon: 'chatbubbles-outline',
+    iconColor: '#ec4899', // pinkish
+    iconBg: 'rgba(236,72,153,0.15)',
+    route: 'AdminFeedbackDashboard',
+  },
 ];
 
 export default function AdminProfileScreen({ navigation }) {
   const [userData, setUserData] = useState(null);
-  const [stats, setStats] = useState({ movies: 0, halls: 0 });
+  const [stats, setStats] = useState({ movies: 0, halls: 0, feedbackPending: 0 });
   const [loadingStats, setLoadingStats] = useState(true);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -79,9 +88,10 @@ export default function AdminProfileScreen({ navigation }) {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [moviesRes, hallsRes] = await Promise.allSettled([
+        const [moviesRes, hallsRes, feedbackRes] = await Promise.allSettled([
           API.get('/movies'),
           API.get('/halls'),
+          API.get('/feedback/stats'),
         ]);
 
         setStats({
@@ -92,6 +102,10 @@ export default function AdminProfileScreen({ navigation }) {
           halls:
             hallsRes.status === 'fulfilled'
               ? (hallsRes.value.data?.halls ?? hallsRes.value.data)?.length ?? 0
+              : 0,
+          feedbackPending:
+            feedbackRes.status === 'fulfilled'
+              ? feedbackRes.value.data?.data?.pending ?? 0
               : 0,
         });
       } catch (e) {
@@ -154,6 +168,9 @@ export default function AdminProfileScreen({ navigation }) {
     >
       <View style={[styles.moduleIconWrap, { backgroundColor: item.iconBg }]}>
         <Ionicons name={item.icon} size={22} color={item.iconColor} />
+        {item.id === 'feedback' && stats.feedbackPending > 0 && (
+           <View style={{ position: 'absolute', top: -2, right: -2, width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFC107' }} />
+        )}
       </View>
       <View style={styles.moduleText}>
         <Text style={styles.moduleTitle}>{item.title}</Text>
