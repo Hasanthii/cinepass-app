@@ -1,52 +1,89 @@
 const mongoose = require('mongoose');
 
 const bookingSchema = new mongoose.Schema({
-  userId: {
+  bookingNumber: {
+    type: String,
+    unique: true
+  },
+  user: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
   },
-  movieTitle: {
-    type: String,
+  movie: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Movie',
     required: true
   },
-  theatreLocation: {
-    type: String,
+  showtime: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Showtime',
     required: true
   },
-  totalPrice: {
+  hall: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Hall',
+    required: true
+  },
+  seats: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Seat',
+    required: true
+  }],
+  seatCodes: [String],
+  totalAmount: {
     type: Number,
     required: true
   },
-  showDate: {
-    type: Date,
+  numberOfSeats: {
+    type: Number,
     required: true
+  },
+  pricePerSeat: {
+    type: Number,
+    required: true
+  },
+  bookingStatus: {
+    type: String,
+    enum: ['pending', 'confirmed', 'cancelled', 'completed'],
+    default: 'pending'
   },
   paymentStatus: {
     type: String,
-    enum: ['pending', 'completed', 'failed', 'refunded'],
+    enum: ['pending', 'paid', 'failed', 'refunded'],
     default: 'pending'
   },
-  paymentId: String,
-  transactionId: String,
-  paymentDate: Date,
-  bookingStatus: {
+  paymentMethod: {
     type: String,
-    enum: ['active', 'cancelled', 'completed'],
-    default: 'active'
+    enum: ['card', 'cash', 'online'],
+    default: 'card'
   },
-  cancellationRequested: {
-    type: Boolean,
-    default: false
+  paymentId: {
+    type: String,
+    default: null
   },
-  cancellationReason: String,
-  cancellationCharge: Number,
-  refundAmount: Number,
-  cancellationDate: Date,
-  createdAt: {
+  cancellationReason: {
+    type: String,
+    default: null
+  },
+  cancelledAt: {
     type: Date,
-    default: Date.now
+    default: null
+  },
+  confirmedAt: {
+    type: Date,
+    default: null
   }
+}, { timestamps: true });
+
+// Pre-save hook to generate bookingNumber
+bookingSchema.pre('save', function (next) {
+  if (!this.bookingNumber) {
+    const timestamp = Date.now().toString();
+    const random = Math.floor(1000 + Math.random() * 9000).toString();
+    this.bookingNumber = `CP${timestamp}${random}`;
+  }
+  next();
 });
 
 module.exports = mongoose.model('Booking', bookingSchema);
