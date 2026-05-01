@@ -1,8 +1,10 @@
+import { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useFonts, Cinzel_400Regular, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
 import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import SplashScreen from './src/screens/SplashScreen';
 import LoginScreen from './src/screens/auth/LoginScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
@@ -15,6 +17,7 @@ import AddHallScreen from './src/screens/halls/AddHallScreen';
 import EditHallScreen from './src/screens/halls/EditHallScreen';
 import AddShowtimeScreen from './src/screens/halls/AddShowtimeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import AdminProfileScreen from './src/screens/AdminProfileScreen';
 import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
 import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
@@ -30,6 +33,17 @@ const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function MainTabNavigator() {
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem('userData').then((stored) => {
+      if (stored) {
+        const user = JSON.parse(stored);
+        setIsAdmin(user?.role === 'admin');
+      }
+    });
+  }, []);
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -88,12 +102,17 @@ function MainTabNavigator() {
           ),
         }}
       />
-      <Tab.Screen 
-        name="Profile" 
-        component={ProfileScreen}
+      <Tab.Screen
+        name="Profile"
+        component={isAdmin ? AdminProfileScreen : ProfileScreen}
         options={{
+          tabBarLabel: isAdmin ? 'Admin' : 'Profile',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person-outline" size={size} color={color} />
+            <Ionicons
+              name={isAdmin ? 'shield-checkmark-outline' : 'person-outline'}
+              size={size}
+              color={color}
+            />
           ),
         }}
       />
