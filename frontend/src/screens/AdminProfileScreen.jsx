@@ -23,7 +23,7 @@ const MODULES = [
     icon: 'film-outline',
     iconColor: '#e50914',
     iconBg: 'rgba(229,9,20,0.15)',
-    route: 'Home',           // Tab screen name for MovieListScreen
+    route: 'AdminMovieManagement', // Dedicated admin movie management screen
   },
   {
     id: 'halls',
