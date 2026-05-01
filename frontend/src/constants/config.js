@@ -1,5 +1,2 @@
-const config = {
-  API_URL: 'https://cinepass-backend-0d9r.onrender.com/api',
-};
-
-export default config;
+export const API_URL = 'http://10.0.2.2:5000/api'; // For Android emulator
+// export const API_URL = 'http://localhost:5000/api'; // For iOS or Web

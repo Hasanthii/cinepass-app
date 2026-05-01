@@ -1,81 +1,48 @@
-import { useState, useRef, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ImageBackground,
-  Animated,
-  Dimensions,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-} from 'react-native';
+import { useState, useContext } from 'react';
+import { View, Text, StyleSheet, KeyboardAvoidingView, Platform, TextInput, TouchableOpacity, ImageBackground, Alert, ActivityIndicator } from 'react-native';
+import { COLORS, FONTS, SPACING, RADIUS } from '../../constants/theme';
+import cinemaBg from '../../assets/cinema-bg.jpg';
 import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import API from '../../services/api';
-
-const { width, height } = Dimensions.get('window');
-
-const cinemaBg = {
-  uri: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200&h=2000&fit=crop',
-};
+import { AuthContext } from '../../navigation/AuthContext';
+import { authAPI } from '../../services/api';
 
 export default function LoginScreen({ navigation }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const { login } = useContext(AuthContext);
+  const [email, setEmail] = useState('test@example.com');
+  const [password, setPassword] = useState('123456');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Animations
-  const opacity = useRef(new Animated.Value(0)).current;
-  const logoY = useRef(new Animated.Value(-20)).current;
-  const formY = useRef(new Animated.Value(30)).current;
-
-  useEffect(() => {
-    Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 600,
-        useNativeDriver: true,
-      }),
-      Animated.timing(logoY, {
-        toValue: 0,
-        duration: 600,
-        delay: 200,
-        useNativeDriver: true,
-      }),
-      Animated.timing(formY, {
-        toValue: 0,
-        duration: 600,
-        delay: 400,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
-
   const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
+      Alert.alert('Error', 'Please fill all fields');
       return;
     }
+
+    setLoading(true);
     try {
-      setLoading(true);
-      const response = await API.post('/auth/login', {
-        email: email.toLowerCase(),
-        password,
-      });
-      if (response.data.success) {
-        await AsyncStorage.setItem('userToken', response.data.token);
-        await AsyncStorage.setItem('userData', JSON.stringify(response.data.user));
-        Alert.alert('Success', `Welcome ${response.data.user.name}!`);
-        navigation.replace('MainTabs');
+      console.log('🔐 Attempting login with:', email);
+      const response = await authAPI.login(email, password);
+      console.log('✅ Login successful:', response.data);
+      await login(response.data.token, response.data.user);
+    } catch (error) {
+      console.log('❌ Login error:', error);
+      console.log('Status:', error.response?.status);
+      console.log('Data:', error.response?.data);
+      console.log('Message:', error.message);
+      
+      let errorMsg = 'Try again';
+      if (error.response?.data?.message) {
+        errorMsg = error.response.data.message;
+      } else if (error.message === 'Network Error') {
+        errorMsg = 'Cannot connect to server. Check API URL and ensure backend is running on port 5000';
+      } else if (error.code === 'ECONNREFUSED') {
+        errorMsg = 'Connection refused. Backend not running?';
+      } else if (error.message) {
+        errorMsg = error.message;
       }
-    } catch (err) {
-      const message = err.response?.data?.message || 'Login failed. Try again.';
-      Alert.alert('Login Failed', message);
+      
+      Alert.alert('Login Failed', errorMsg);
     } finally {
       setLoading(false);
     }
@@ -168,26 +135,22 @@ export default function LoginScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            {/* Login Button */}
             <TouchableOpacity
-              style={styles.loginBtn}
+              style={[styles.loginBtn, loading && styles.disabled]}
               onPress={handleLogin}
               disabled={loading}
-              activeOpacity={0.9}
             >
-              <Text style={styles.loginBtnText}>
-                {loading ? 'SIGNING IN...' : 'SIGN IN'}
-              </Text>
+              {loading ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text style={styles.loginBtnText}>Login</Text>
+              )}
             </TouchableOpacity>
 
             {/* Register Link */}
             <View style={styles.registerRow}>
-              <Text style={styles.registerText}>
-                Don't have an account?{' '}
-              </Text>
-              <TouchableOpacity
-                onPress={() => navigation.navigate('Register')}
-              >
+              <Text style={styles.registerText}>Don't have an account? </Text>
+              <TouchableOpacity onPress={() => navigation.navigate('Signup')}>
                 <Text style={styles.registerLink}>Sign Up</Text>
               </TouchableOpacity>
             </View>
@@ -302,7 +265,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'CinzelBold',
   },
-  bottomSpace: {
-    height: 80,
+  disabled: {
+    opacity: 0.6,
+  },
+  eyeText: {
+    fontSize: 18,
   },
 });
