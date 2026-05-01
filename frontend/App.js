@@ -10,6 +10,13 @@ import SignupScreen from './src/screens/auth/SignupScreen';
 
 // App Screens
 import BookingScreen from './src/screens/booking/BookingScreen';
+import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
+import BookingConfirmScreen from './src/screens/booking/BookingConfirmScreen';
+import BookingSuccessScreen from './src/screens/booking/BookingSuccessScreen';
+import MyBookingsScreen from './src/screens/booking/MyBookingsScreen';
+import BookingDetailScreen from './src/screens/booking/BookingDetailScreen';
+import AdminBookingsScreen from './src/screens/booking/AdminBookingsScreen';
+import PaymentHistoryScreen from './src/screens/payment/PaymentHistoryScreen';
 import PaymentScreen from './src/screens/payment/PaymentScreen';
 import CancellationScreen from './src/screens/payment/CancellationScreen';
 
@@ -32,6 +39,13 @@ function AppStack() {
       screenOptions={{ headerShown: false }}
     >
       <Stack.Screen name="Bookings" component={BookingScreen} />
+      <Stack.Screen name="SeatSelection" component={SeatSelectionScreen} />
+      <Stack.Screen name="BookingConfirm" component={BookingConfirmScreen} />
+      <Stack.Screen name="BookingSuccess" component={BookingSuccessScreen} />
+      <Stack.Screen name="MyBookings" component={MyBookingsScreen} />
+      <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />
+      <Stack.Screen name="AdminBookings" component={AdminBookingsScreen} />
+      <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
       <Stack.Screen
         name="Payment"
         component={PaymentScreen}
