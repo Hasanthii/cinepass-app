@@ -100,7 +100,7 @@ promotionSchema.virtual('remainingUses').get(function() {
   return this.usageLimit - this.usageCount;
 });
 
-promotionSchema.pre('save', function(next) {
+promotionSchema.pre('save', async function () {
   if (this.promoCode) {
     this.promoCode = this.promoCode.toUpperCase().trim();
   }
