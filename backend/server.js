@@ -20,8 +20,12 @@ mongoose.connect(process.env.MONGO_URI)
 
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
-app.use('/api/bookings', require('./routes/bookingRoutes'));
-app.use('/api/payments', require('./routes/paymentRoutes'));
+app.use('/api/movies', require('./routes/movieRoutes'));
+app.use('/api/halls', require('./routes/hallRoutes'));
+app.use('/api/showtimes', require('./routes/showtimeRoutes'));
+app.use('/api/seats', require('./routes/seatRoutes'));
+app.use('/api/promotions', require('./routes/promotionRoutes'));
+
 
 // Test route
 app.get('/', (req, res) => {
@@ -35,9 +39,4 @@ app.get('/', (req, res) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
-  console.log('\n📝 API Documentation:');
-  console.log('   Auth: POST /api/auth/signup, /api/auth/login');
-  console.log('   Bookings: GET/POST/PUT/DELETE /api/bookings');
-  console.log('   Payments: POST /api/payments/create-order, verify-payment, calculate-cancellation, cancel-booking');
-  console.log('   Payments: GET /api/payments/gateways\n');
 });

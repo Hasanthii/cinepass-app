@@ -1,175 +1,371 @@
-import React, { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
   TouchableOpacity,
+  ActivityIndicator,
   StatusBar,
-  Dimensions
+  Alert,
+  SafeAreaView,
+  ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import API from '../../services/api';
+import SeatGrid from '../../components/SeatGrid';
 
-const { width } = Dimensions.get('window');
+const COLORS = {
+  background: '#0a0a1a',
+  card: '#1a1a2e',
+  input: 'rgba(26, 26, 46, 0.8)',
+  primary: '#e50914',
+  text: '#ffffff',
+  muted: '#a0a0a0',
+  border: 'rgba(255,255,255,0.1)',
+  available: '#4CAF50',
+  selected: '#FFC107',
+  booked: '#e50914',
+  disabled: '#3a3a4e',
+};
 
-const SeatSelectionScreen = ({ route, navigation }) => {
-  // Params from MovieDetailScreen (assumed)
-  const {
-    movieTitle = 'Avengers: Endgame',
-    hallName = 'Hall 1',
-    showtime = '10:30 AM',
-    showDate = new Date(),
-    pricePerSeat = 12.50,
-    showtimeId = 'mock_show_1',
-    hallId = 'mock_hall_1',
-    movieId = 'mock_movie_1'
-  } = route.params || {};
+export default function SeatSelectionScreen({ navigation, route }) {
+  const { showtimeId, hallName, showtime, pricePerSeat } = route.params || {};
 
+  const [seats, setSeats] = useState([]);
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [confirming, setConfirming] = useState(false);
 
-  // Mock seat layout (8x8)
-  const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-  const columns = [1, 2, 3, 4, 5, 6, 7, 8];
-
-  const toggleSeat = (row, col) => {
-    const seatCode = `${row}${col}`;
-    const seatObj = { _id: `seat_${seatCode}`, code: seatCode };
-    
-    if (selectedSeats.find(s => s.code === seatCode)) {
-      setSelectedSeats(selectedSeats.filter(s => s.code !== seatCode));
-    } else {
-      setSelectedSeats([...selectedSeats, seatObj]);
+  const fetchSeats = async () => {
+    if (!showtimeId) return;
+    try {
+      setLoading(true);
+      const res = await API.get(`/seats/showtime/${showtimeId}`);
+      const data = res.data?.success ? res.data.data : [];
+      setSeats(Array.isArray(data) ? data : []);
+      setSelectedSeats([]);
+    } catch (err) {
+      Alert.alert('Error', err.response?.data?.message || 'Failed to load seats');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleConfirm = () => {
-    if (selectedSeats.length === 0) {
-      alert('Please select at least one seat');
-      return;
-    }
+  useFocusEffect(
+    useCallback(() => {
+      fetchSeats();
+    }, [showtimeId])
+  );
 
-    navigation.navigate('BookingConfirm', {
-      movieTitle,
-      hallName,
-      showtime,
-      showDate,
-      selectedSeats,
-      pricePerSeat,
-      totalAmount: selectedSeats.length * pricePerSeat,
-      showtimeId,
-      hallId,
-      movieId,
+  const selectedCodes = useMemo(
+    () => selectedSeats.map((s) => s.seatCode).filter(Boolean),
+    [selectedSeats]
+  );
+
+  const totalPrice = useMemo(() => {
+    return selectedSeats.reduce((sum, s) => sum + (Number(s.price) || Number(pricePerSeat) || 0), 0);
+  }, [selectedSeats, pricePerSeat]);
+
+  const onSeatPress = (seat) => {
+    if (!seat || seat.status === 'booked') return;
+    setSelectedSeats((prev) => {
+      const exists = prev.some((x) => String(x._id) === String(seat._id));
+      if (exists) return prev.filter((x) => String(x._id) !== String(seat._id));
+      return [...prev, seat];
     });
   };
 
+  const confirmBooking = async () => {
+    if (selectedSeats.length === 0 || !showtimeId) return;
+    try {
+      setConfirming(true);
+      let userId = null;
+      try {
+        const userDataStr = await AsyncStorage.getItem('userData');
+        if (userDataStr) userId = JSON.parse(userDataStr)?.id || null;
+      } catch {
+        userId = null;
+      }
+
+      const seatIds = selectedSeats.map((s) => s._id);
+      const res = await API.post('/seats/book', { seatIds, userId });
+      if (res.data?.success) {
+        Alert.alert('Booking Confirmed', `Seats: ${selectedCodes.join(', ')}\nTotal: $${totalPrice}`);
+        await fetchSeats();
+      } else {
+        Alert.alert('Error', res.data?.message || 'Booking failed');
+      }
+    } catch (err) {
+      Alert.alert('Error', err.response?.data?.message || 'Booking failed');
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <StatusBar barStyle="light-content" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
+        <Text style={styles.loadingText}>Loading Seats...</Text>
+      </View>
+    );
+  }
+
+  const hasSeats = Array.isArray(seats) && seats.length > 0;
+  const hasSelection = selectedSeats.length > 0;
+
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
+
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="white" />
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Ionicons name="arrow-back" size={24} color={COLORS.text} />
         </TouchableOpacity>
-        <View>
-          <Text style={styles.headerTitle}>{movieTitle}</Text>
-          <Text style={styles.headerSubtitle}>{hallName} • {showtime}</Text>
-        </View>
-        <View style={{ width: 24 }} />
+        <Text style={styles.headerTitle}>Select Seats</Text>
+        <View style={{ width: 40 }} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Screen Indicator */}
-        <View style={styles.screenContainer}>
-          <View style={styles.screenCurve} />
-          <Text style={styles.screenLabel}>SCREEN THIS WAY</Text>
+      <View style={styles.infoCard}>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoHall} numberOfLines={1}>
+            {hallName || 'Hall'}
+          </Text>
+          <Text style={styles.infoTime} numberOfLines={1}>
+            {showtime || ''}
+          </Text>
         </View>
+        <View style={styles.infoDivider} />
+      </View>
 
-        {/* Seat Grid */}
-        <View style={styles.grid}>
-          {rows.map(row => (
-            <View key={row} style={styles.row}>
-              <Text style={styles.rowLabel}>{row}</Text>
-              <View style={styles.seatsRow}>
-                {columns.map(col => {
-                  const isSelected = selectedSeats.find(s => s.code === `${row}${col}`);
-                  const isGap = col === 3 || col === 7;
-                  return (
-                    <TouchableOpacity
-                      key={`${row}${col}`}
-                      style={[
-                        styles.seat,
-                        isSelected && styles.seatSelected,
-                        isGap && { marginRight: 20 }
-                      ]}
-                      onPress={() => toggleSeat(row, col)}
-                    >
-                      <Ionicons 
-                        name="tablet-landscape" 
-                        size={20} 
-                        color={isSelected ? 'white' : 'rgba(255,255,255,0.2)'} 
-                      />
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: 220 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {!hasSeats ? (
+          <View style={styles.emptyContainer}>
+            <Ionicons name="grid-outline" size={56} color={COLORS.disabled} />
+            <Text style={styles.emptyTitle}>No seats generated yet</Text>
+            <Text style={styles.emptySub}>Please try again later or contact the admin.</Text>
+          </View>
+        ) : (
+          <>
+            <SeatGrid seats={seats} onSeatPress={onSeatPress} selectedSeats={selectedSeats} />
+
+            <View style={styles.legend}>
+              <LegendItem color={COLORS.available} label="Available" />
+              <LegendItem color={COLORS.selected} label="Selected" />
+              <LegendItem color={COLORS.booked} label="Booked" />
             </View>
-          ))}
-        </View>
-
-        {/* Legend */}
-        <View style={styles.legend}>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendBox, { backgroundColor: 'rgba(255,255,255,0.2)' }]} />
-            <Text style={styles.legendText}>Available</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendBox, { backgroundColor: '#e50914' }]} />
-            <Text style={styles.legendText}>Selected</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendBox, { backgroundColor: '#333' }]} />
-            <Text style={styles.legendText}>Booked</Text>
-          </View>
-        </View>
+          </>
+        )}
       </ScrollView>
 
-      <View style={styles.footer}>
-        <View style={styles.selectionInfo}>
-          <Text style={styles.seatsCount}>{selectedSeats.length} Seats Selected</Text>
-          <Text style={styles.totalPrice}>Total: ${selectedSeats.length * pricePerSeat}</Text>
+      <View style={styles.bottomWrap}>
+        <View style={styles.summaryRow}>
+          <Text style={styles.summaryLabel}>Selected Seats</Text>
+          <Text style={styles.summaryValue} numberOfLines={1}>
+            {hasSelection ? selectedCodes.join(', ') : 'None'}
+          </Text>
         </View>
-        <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm}>
-          <Text style={styles.confirmBtnText}>CONFIRM BOOKING</Text>
+        <View style={[styles.summaryRow, { marginTop: 8 }]}>
+          <Text style={styles.summaryLabel}>Total Price</Text>
+          <Text style={styles.summaryValue}>${hasSelection ? totalPrice : 0}</Text>
+        </View>
+
+        <TouchableOpacity
+          activeOpacity={0.9}
+          disabled={!hasSelection || confirming || !hasSeats}
+          onPress={confirmBooking}
+          style={[
+            styles.confirmBtn,
+            {
+              backgroundColor: hasSelection ? COLORS.primary : COLORS.disabled,
+              opacity: confirming ? 0.8 : 1,
+            },
+          ]}
+        >
+          <Text style={styles.confirmBtnText}>
+            {hasSelection ? 'CONFIRM BOOKING' : 'SELECT SEATS'}
+          </Text>
         </TouchableOpacity>
       </View>
+    </SafeAreaView>
+  );
+}
+
+function LegendItem({ color, label }) {
+  return (
+    <View style={styles.legendItem}>
+      <View style={[styles.legendDot, { backgroundColor: color }]} />
+      <Text style={styles.legendText}>{label}</Text>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0a0a1a' },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 50, paddingBottom: 20 },
-  headerTitle: { color: 'white', fontSize: 18, fontFamily: 'CinzelBold', textAlign: 'center' },
-  headerSubtitle: { color: '#a0a0a0', fontSize: 12, fontFamily: 'CinzelRegular', textAlign: 'center' },
-  scrollContent: { paddingBottom: 40 },
-  screenContainer: { alignItems: 'center', marginVertical: 30 },
-  screenCurve: { width: width * 0.8, height: 5, backgroundColor: '#e50914', borderRadius: 5, shadowColor: '#e50914', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.5, shadowRadius: 10 },
-  screenLabel: { color: '#333', fontSize: 10, fontFamily: 'CinzelBold', marginTop: 15 },
-  grid: { alignItems: 'center', paddingHorizontal: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  rowLabel: { color: '#333', width: 20, fontSize: 12, fontFamily: 'CinzelBold' },
-  seatsRow: { flexDirection: 'row' },
-  seat: { padding: 4, marginHorizontal: 2 },
-  seatSelected: { backgroundColor: '#e50914', borderRadius: 4 },
-  legend: { flexDirection: 'row', justifyContent: 'center', marginTop: 40 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 15 },
-  legendBox: { width: 12, height: 12, borderRadius: 3, marginRight: 8 },
-  legendText: { color: '#a0a0a0', fontSize: 10, fontFamily: 'CinzelRegular' },
-  footer: { backgroundColor: '#1a1a2e', padding: 20, borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-  selectionInfo: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
-  seatsCount: { color: '#a0a0a0', fontFamily: 'CinzelRegular' },
-  totalPrice: { color: 'white', fontFamily: 'CinzelBold', fontSize: 18 },
-  confirmBtn: { backgroundColor: '#e50914', height: 56, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-  confirmBtnText: { color: 'white', fontSize: 16, fontFamily: 'CinzelBold' }
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 16,
+  },
+  loadingText: {
+    color: COLORS.muted,
+    fontSize: 16,
+    fontFamily: 'CinzelRegular',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.card,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 18,
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    letterSpacing: 2,
+  },
+  infoCard: {
+    marginHorizontal: 16,
+    marginTop: 14,
+    backgroundColor: COLORS.card,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 14,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  infoHall: {
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 14,
+    flex: 1,
+  },
+  infoTime: {
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 12,
+    letterSpacing: 1,
+  },
+  infoDivider: {
+    height: 2,
+    backgroundColor: COLORS.primary,
+    width: '100%',
+    borderRadius: 2,
+    marginTop: 12,
+  },
+  legend: {
+    marginTop: 18,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  legendDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  legendText: {
+    color: COLORS.muted,
+    fontFamily: 'CinzelRegular',
+    fontSize: 12,
+  },
+  bottomWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: COLORS.card,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 16,
+  },
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+  },
+  summaryLabel: {
+    color: COLORS.muted,
+    fontFamily: 'CinzelBold',
+    fontSize: 12,
+    letterSpacing: 1,
+  },
+  summaryValue: {
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 12,
+    letterSpacing: 1,
+    flex: 1,
+    textAlign: 'right',
+  },
+  confirmBtn: {
+    marginTop: 14,
+    width: '100%',
+    borderRadius: 12,
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  confirmBtnText: {
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 14,
+    letterSpacing: 3,
+  },
+  emptyContainer: {
+    marginTop: 60,
+    alignItems: 'center',
+    paddingHorizontal: 24,
+  },
+  emptyTitle: {
+    marginTop: 14,
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  emptySub: {
+    marginTop: 8,
+    color: COLORS.muted,
+    fontFamily: 'CinzelRegular',
+    fontSize: 12,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
 });
 
-export default SeatSelectionScreen;
