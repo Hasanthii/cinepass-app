@@ -213,14 +213,18 @@ export default function HallListScreen({ navigation, route }) {
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>Halls</Text>
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>HALL{"\n"}MANAGEMENT</Text>
+          <Text style={styles.headerSubtitle}>{halls.length} halls</Text>
+        </View>
 
         {isAdmin ? (
           <TouchableOpacity
-            style={styles.addBtn}
+            style={styles.addHallBtn}
             onPress={() => navigation.navigate('AddHall')}
           >
-            <Ionicons name="add" size={24} color="#fff" />
+            <Ionicons name="add" size={18} color="#fff" />
+            <Text style={styles.addHallBtnText}>Add{"\n"}Hall</Text>
           </TouchableOpacity>
         ) : (
           <View style={{ width: 40 }} />
@@ -255,7 +259,7 @@ export default function HallListScreen({ navigation, route }) {
               />
             }
           >
-            <Text style={styles.sectionTitle}>Available Halls</Text>
+            <Text style={styles.sectionTitle}>AVAILABLE HALLS</Text>
 
             {halls.map((hall) => {
               const isSelected = hall._id === selectedHallId;
@@ -275,11 +279,33 @@ export default function HallListScreen({ navigation, route }) {
                   activeOpacity={0.9}
                   onPress={() => setSelectedHallId(hall._id)}
                 >
+                  {isAdmin && (
+                    <View style={styles.cardActions}>
+                      <TouchableOpacity
+                        onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
+                        style={styles.cardActionBtn}
+                        activeOpacity={0.85}
+                      >
+                        <Ionicons name="create-outline" size={16} color="#fff" />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => confirmDeleteHall(hall)}
+                        style={[styles.cardActionBtn, styles.cardActionBtnDanger]}
+                        activeOpacity={0.85}
+                      >
+                        <Ionicons name="trash-outline" size={16} color="#fff" />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+
                   <View style={styles.hallTopRow}>
                     <View style={{ flex: 1 }}>
                       <View style={styles.hallTitleRow}>
+                        <View style={styles.hallIconWrap}>
+                          <Ionicons name="business-outline" size={16} color="#e50914" />
+                        </View>
                         <Text style={styles.hallName} numberOfLines={1}>
-                          {hall.name}
+                          {String(hall.name || '').toUpperCase()}
                         </Text>
                         <View style={[styles.typeBadge, { borderColor: typeColor }]}>
                           <Text style={[styles.typeBadgeText, { color: typeColor }]}>
@@ -341,23 +367,7 @@ export default function HallListScreen({ navigation, route }) {
                   )}
 
                   <View style={styles.showtimeHeaderRow}>
-                    <Text style={styles.showtimeTitle}>Showtime Slots</Text>
-                    {isAdmin && (
-                      <View style={styles.adminActions}>
-                        <TouchableOpacity
-                          onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
-                          style={styles.editBtn}
-                        >
-                          <Ionicons name="create-outline" size={18} color="#fff" />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => confirmDeleteHall(hall)}
-                          style={styles.deleteBtn}
-                        >
-                          <Ionicons name="trash-outline" size={18} color="#fff" />
-                        </TouchableOpacity>
-                      </View>
-                    )}
+                    <Text style={styles.showtimeTitle}>SHOWTIME SLOTS</Text>
                   </View>
 
                   {showtimes.length === 0 ? (
@@ -381,30 +391,20 @@ export default function HallListScreen({ navigation, route }) {
                                 pricePerSeat: hall.pricePerSeat,
                               });
                             }}
-                            onLongPress={() => {
-                              if (isAdmin) confirmDeleteShowtime(st);
-                            }}
                             activeOpacity={0.85}
                           >
-                            <View style={styles.showtimeTopRow}>
-                              <Text style={styles.showtimeBtnTime} numberOfLines={1}>
-                                {st.startTime}
-                              </Text>
-                              {isAdmin ? (
-                                <TouchableOpacity
-                                  style={styles.manageSeatsBtn}
-                                  activeOpacity={0.85}
-                                  onPress={() =>
-                                    navigation.navigate('SeatManagement', {
-                                      showtimeId: st._id,
-                                      hallName: hall.name,
-                                    })
-                                  }
-                                >
-                                  <Ionicons name="settings-outline" size={16} color="#fff" />
-                                </TouchableOpacity>
-                              ) : null}
-                            </View>
+                            {isAdmin && (
+                              <TouchableOpacity
+                                style={styles.showtimeDeleteIcon}
+                                onPress={() => confirmDeleteShowtime(st)}
+                                activeOpacity={0.85}
+                              >
+                                <Ionicons name="trash-outline" size={14} color="#fff" />
+                              </TouchableOpacity>
+                            )}
+                            <Text style={styles.showtimeBtnTime} numberOfLines={1}>
+                              {st.startTime}
+                            </Text>
                             <Text style={styles.showtimeBtnSub} numberOfLines={1}>
                               {movieTitle}
                             </Text>
@@ -466,6 +466,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#1a1a2e',
   },
+  headerCenter: {
+    flex: 1,
+    paddingLeft: 12,
+  },
   backBtn: {
     width: 40,
     height: 40,
@@ -477,14 +481,30 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontFamily: 'CinzelBold',
     letterSpacing: 2,
+    lineHeight: 22,
   },
-  addBtn: {
+  headerSubtitle: {
+    marginTop: 6,
+    color: '#a0a0a0',
+    fontFamily: 'CinzelRegular',
+    fontSize: 12,
+  },
+  addHallBtn: {
     backgroundColor: '#e50914',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 14,
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+  },
+  addHallBtnText: {
+    color: '#ffffff',
+    fontFamily: 'CinzelBold',
+    fontSize: 12,
+    lineHeight: 14,
+    letterSpacing: 1,
+    textAlign: 'left',
   },
   emptyContainer: {
     flex: 1,
@@ -516,7 +536,7 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 12,
     color: '#ffffff',
     fontFamily: 'CinzelBold',
     paddingVertical: 12,
@@ -533,6 +553,27 @@ const styles = StyleSheet.create({
   hallCardSelected: {
     borderColor: '#e50914',
   },
+  cardActions: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    flexDirection: 'row',
+    gap: 8,
+    zIndex: 2,
+  },
+  cardActionBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardActionBtnDanger: {
+    backgroundColor: 'rgba(229, 9, 20, 0.7)',
+  },
   hallTopRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -543,6 +584,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     marginBottom: 6,
+  },
+  hallIconWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+    backgroundColor: 'rgba(229, 9, 20, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(229, 9, 20, 0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   hallName: {
     color: '#ffffff',
@@ -644,34 +695,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 16,
   },
-  adminActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
   showtimeTitle: {
     color: '#ffffff',
     fontFamily: 'CinzelBold',
-    fontSize: 12,
+    fontSize: 11,
     letterSpacing: 2,
-  },
-  editBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#e50914',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  deleteBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: 'rgba(229, 9, 20, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
   },
   emptySmallText: {
     marginTop: 10,
@@ -694,11 +722,19 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
   },
-  showtimeTopRow: {
-    flexDirection: 'row',
+  showtimeDeleteIcon: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 9,
+    backgroundColor: 'rgba(229, 9, 20, 0.75)',
+    justifyContent: 'center',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    zIndex: 2,
   },
   showtimeBtnTime: {
     color: '#ffffff',
