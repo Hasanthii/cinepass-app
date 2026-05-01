@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import API from '../../../services/api';
+import API from '../../services/api';
 
 export default function MyFeedbackScreen({ navigation }) {
   const [feedbacks, setFeedbacks] = useState([]);
