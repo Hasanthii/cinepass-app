@@ -14,6 +14,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import API from '../services/api';
 
 // ── Management modules that are actually built ──────────────────────────────
+// Route names must match exactly what is registered in App.js
 const MODULES = [
   {
     id: 'movies',
@@ -22,7 +23,7 @@ const MODULES = [
     icon: 'film-outline',
     iconColor: '#e50914',
     iconBg: 'rgba(229,9,20,0.15)',
-    route: 'MovieList',
+    route: 'Home',           // Tab screen name for MovieListScreen
   },
   {
     id: 'halls',
@@ -31,7 +32,7 @@ const MODULES = [
     icon: 'business-outline',
     iconColor: '#e50914',
     iconBg: 'rgba(229,9,20,0.15)',
-    route: 'HallList',
+    route: 'HallList',       // Stack screen name
   },
   {
     id: 'seats',
@@ -40,7 +41,7 @@ const MODULES = [
     icon: 'grid-outline',
     iconColor: '#4ade80',
     iconBg: 'rgba(74,222,128,0.15)',
-    route: 'SeatManagement',
+    route: 'SeatManagement', // Stack screen name
   },
   {
     id: 'promotions',
@@ -49,7 +50,7 @@ const MODULES = [
     icon: 'pricetag-outline',
     iconColor: '#facc15',
     iconBg: 'rgba(250,204,21,0.15)',
-    route: 'AdminPromotionList',
+    route: 'AdminPromotionList', // Stack screen name
   },
 ];
 
