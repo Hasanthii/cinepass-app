@@ -30,6 +30,17 @@ import AdminPromotionListScreen from './src/screens/admin/promotions/AdminPromot
 import AdminAddPromotionScreen from './src/screens/admin/promotions/AdminAddPromotionScreen';
 import AdminEditPromotionScreen from './src/screens/admin/promotions/AdminEditPromotionScreen';
 
+// Feedback Screens (User)
+import FeedbackFormScreen from './src/screens/feedback/FeedbackFormScreen';
+import MyFeedbackScreen from './src/screens/feedback/MyFeedbackScreen';
+import FeedbackSuccessScreen from './src/screens/feedback/FeedbackSuccessScreen';
+
+// Feedback Screens (Admin)
+import AdminFeedbackDashboard from './src/screens/admin/feedback/AdminFeedbackDashboard';
+import AdminFeedbackListScreen from './src/screens/admin/feedback/AdminFeedbackListScreen';
+import AdminFeedbackDetailScreen from './src/screens/admin/feedback/AdminFeedbackDetailScreen';
+import AdminFeedbackReplyScreen from './src/screens/admin/feedback/AdminFeedbackReplyScreen';
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -169,6 +180,17 @@ export default function App() {
         <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
         <Stack.Screen name="AdminAddPromotion" component={AdminAddPromotionScreen} />
         <Stack.Screen name="AdminEditPromotion" component={AdminEditPromotionScreen} />
+
+        {/* Feedback (User) */}
+        <Stack.Screen name="FeedbackForm" component={FeedbackFormScreen} />
+        <Stack.Screen name="MyFeedback" component={MyFeedbackScreen} />
+        <Stack.Screen name="FeedbackSuccess" component={FeedbackSuccessScreen} />
+
+        {/* Feedback (Admin) */}
+        <Stack.Screen name="AdminFeedbackDashboard" component={AdminFeedbackDashboard} />
+        <Stack.Screen name="AdminFeedbackList" component={AdminFeedbackListScreen} />
+        <Stack.Screen name="AdminFeedbackDetail" component={AdminFeedbackDetailScreen} />
+        <Stack.Screen name="AdminFeedbackReply" component={AdminFeedbackReplyScreen} />
 
       </Stack.Navigator>
     </NavigationContainer>
