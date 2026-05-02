@@ -32,6 +32,10 @@ const hallSchema = new mongoose.Schema({
     type: [String],
     default: [],
   },
+  bannerUrl: {
+    type: String,
+    default: '',
+  },
   projection: {
     type: String,
     default: '',

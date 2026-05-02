@@ -9,18 +9,19 @@ const COLORS = {
   text: '#ffffff',
   muted: '#a0a0a0',
   primary: '#e50914',
-  available: '#4CAF50',
   selected: '#FFC107',
   booked: '#e50914',
+  blocked: '#607d8b',
 };
 
 function getSeatColor(status, isSelected) {
+  if (status === 'blocked') return COLORS.blocked;
   if (status === 'booked') return COLORS.booked;
   if (isSelected) return COLORS.selected;
   return COLORS.available;
 }
 
-export default function SeatGrid({ seats, onSeatPress, selectedSeats }) {
+export default function SeatGrid({ seats, onSeatPress, onRowPress, selectedSeats, isAdmin }) {
   const selectedSet = useMemo(() => {
     const s = new Set();
     (selectedSeats || []).forEach((x) => {
@@ -48,11 +49,16 @@ export default function SeatGrid({ seats, onSeatPress, selectedSeats }) {
             const rowSeats = Array.isArray(rowObj?.seats) ? rowObj.seats : [];
             return (
               <View key={rowLabel} style={styles.row}>
-                <Text style={styles.rowLabel}>{rowLabel}</Text>
+                <TouchableOpacity 
+                  disabled={!isAdmin} 
+                  onPress={() => isAdmin && onRowPress && onRowPress(rowLabel)}
+                >
+                  <Text style={[styles.rowLabel, isAdmin && { textDecorationLine: 'underline', color: COLORS.selected }]}>{rowLabel}</Text>
+                </TouchableOpacity>
                 <View style={styles.rowSeats}>
                   {rowSeats.map((seat) => {
                     const isSelected = selectedSet.has(String(seat._id));
-                    const disabled = !onSeatPress || seat.status === 'booked';
+                    const disabled = !onSeatPress || (!isAdmin && (seat.status === 'booked' || seat.status === 'blocked'));
                     const bg = getSeatColor(seat.status, isSelected);
 
                     return (
@@ -66,7 +72,13 @@ export default function SeatGrid({ seats, onSeatPress, selectedSeats }) {
                           { backgroundColor: bg, opacity: disabled && seat.status === 'booked' ? 0.95 : 1 },
                         ]}
                       >
-                        <Ionicons name="bed-outline" size={18} color="#fff" />
+                        {isAdmin ? (
+                          <Text style={{ color: '#fff', fontSize: 10, fontWeight: 'bold' }}>
+                            {seat.seatCode || `${rowLabel}${seat.seatNumber}`}
+                          </Text>
+                        ) : (
+                          <Ionicons name="bed-outline" size={18} color="#fff" />
+                        )}
                       </TouchableOpacity>
                     );
                   })}

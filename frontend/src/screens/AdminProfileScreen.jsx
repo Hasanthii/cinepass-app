@@ -32,7 +32,7 @@ const MODULES = [
     icon: 'business-outline',
     iconColor: '#e50914',
     iconBg: 'rgba(229,9,20,0.15)',
-    route: 'HallList',       // Stack screen name
+    route: 'AdminHallManagement', // Dedicated admin hall management screen
   },
   {
     id: 'seats',
@@ -41,7 +41,7 @@ const MODULES = [
     icon: 'grid-outline',
     iconColor: '#4ade80',
     iconBg: 'rgba(74,222,128,0.15)',
-    route: 'SeatManagement', // Stack screen name
+    route: 'AdminSeatManagement', // Stack screen name
   },
   {
     id: 'promotions',
@@ -168,6 +168,9 @@ export default function AdminProfileScreen({ navigation }) {
     >
       <View style={[styles.moduleIconWrap, { backgroundColor: item.iconBg }]}>
         <Ionicons name={item.icon} size={22} color={item.iconColor} />
+        {item.id === 'feedback' && stats.feedbackPending > 0 && (
+           <View style={{ position: 'absolute', top: -2, right: -2, width: 12, height: 12, borderRadius: 6, backgroundColor: '#FFC107' }} />
+        )}
       </View>
       <View style={styles.moduleText}>
         <Text style={styles.moduleTitle}>{item.title}</Text>

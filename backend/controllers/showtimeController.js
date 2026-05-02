@@ -1,5 +1,16 @@
 const Showtime = require('../models/Showtime');
 const Hall = require('../models/Hall');
+const Seat = require('../models/Seat');
+
+const alphabetRow = (i) => {
+  let n = i;
+  let s = '';
+  do {
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return s;
+};
 
 const populateShowtime = (query) => (
   query.populate('movie').populate('hall')
@@ -28,10 +39,40 @@ exports.createShowtime = async (req, res) => {
     });
     await showtime.save();
 
+    // Auto-generate seats
+    const hallForSeats = await Hall.findById(hallId);
+    if (hallForSeats) {
+      const capacity = hallForSeats.capacity || 0;
+      const seatsPerRow = 8;
+      const rowsNeeded = Math.max(1, Math.ceil(capacity / seatsPerRow));
+      const price = typeof showtime.price === 'number' ? showtime.price : hallForSeats.pricePerSeat;
+
+      const docs = [];
+      for (let r = 0; r < rowsNeeded; r += 1) {
+        const rowLabel = alphabetRow(r);
+        for (let c = 1; c <= seatsPerRow; c += 1) {
+          const index = r * seatsPerRow + c;
+          if (index > capacity) break;
+          docs.push({
+            showtime: showtime._id,
+            hall: hallId,
+            row: rowLabel,
+            seatNumber: c,
+            seatCode: `${rowLabel}${c}`,
+            status: 'available',
+            price,
+          });
+        }
+      }
+      if (docs.length > 0) {
+        await Seat.insertMany(docs, { ordered: false });
+      }
+    }
+
     const created = await populateShowtime(Showtime.findById(showtime._id));
     return res.status(201).json({
       success: true,
-      message: 'Showtime created successfully',
+      message: 'Showtime created and seats generated successfully',
       data: created,
     });
   } catch (err) {
@@ -157,6 +198,10 @@ exports.deleteShowtime = async (req, res) => {
         message: 'Showtime not found',
       });
     }
+
+    // Delete associated seats
+    await Seat.deleteMany({ showtime: req.params.id });
+
     return res.status(200).json({
       success: true,
       message: 'Showtime deleted successfully',

@@ -6,9 +6,10 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StatusBar,
-  RefreshControl,
   ScrollView,
   Alert,
+  Image,
+  RefreshControl,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -50,47 +51,60 @@ function formatDateShort(dateValue) {
   }
 }
 
-export default function HallListScreen({ navigation }) {
+export default function HallListScreen({ navigation, route }) {
+  const movieId = route?.params?.movieId;
   const [halls, setHalls] = useState([]);
   const [showtimesByHall, setShowtimesByHall] = useState({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedHallId, setSelectedHallId] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  const checkRole = async () => {
-    try {
-      const userDataStr = await AsyncStorage.getItem('userData');
-      if (userDataStr) {
-        const userData = JSON.parse(userDataStr);
-        setIsAdmin(userData.role === 'admin');
-      }
-    } catch (err) {
-      console.log('Error reading role', err);
-    }
-  };
 
   const fetchHallsAndShowtimes = async () => {
     try {
-      const hallsRes = await API.get('/halls');
-      const hallData = hallsRes.data?.success ? hallsRes.data.data : [];
-      setHalls(Array.isArray(hallData) ? hallData : []);
+      // If we came from a MovieDetail, only show halls that have showtimes for that movie
+      // and only include showtimes with availableSeats > 0.
+      if (movieId) {
+        const stRes = await API.get(`/showtimes/movie/${movieId}`);
+        const all = stRes.data?.success ? stRes.data.data : [];
+        const showtimes = (Array.isArray(all) ? all : []).filter(st => (Number(st.availableSeats) || 0) > 0);
 
-      const pairs = await Promise.all(
-        (Array.isArray(hallData) ? hallData : []).map(async (hall) => {
-          try {
-            const stRes = await API.get(`/showtimes/hall/${hall._id}`);
-            const list = stRes.data?.success ? stRes.data.data : [];
-            return [hall._id, Array.isArray(list) ? list : []];
-          } catch {
-            return [hall._id, []];
+        const hallsMap = new Map();
+        const byHall = {};
+        for (const st of showtimes) {
+          const hall = st.hall;
+          if (hall && hall._id) {
+            hallsMap.set(hall._id, hall);
+            if (!byHall[hall._id]) byHall[hall._id] = [];
+            byHall[hall._id].push(st);
           }
-        })
-      );
+        }
 
-      const map = {};
-      for (const [hallId, list] of pairs) map[hallId] = list;
-      setShowtimesByHall(map);
+        const hallList = Array.from(hallsMap.values());
+        setHalls(hallList);
+        setShowtimesByHall(byHall);
+      } else {
+        const hallsRes = await API.get('/halls');
+        const hallData = hallsRes.data?.success ? hallsRes.data.data : [];
+        setHalls(Array.isArray(hallData) ? hallData : []);
+
+        const pairs = await Promise.all(
+          (Array.isArray(hallData) ? hallData : []).map(async (hall) => {
+            try {
+              const stRes = await API.get(`/showtimes/hall/${hall._id}`);
+              const list = stRes.data?.success ? stRes.data.data : [];
+              // keep only showtimes with seats available
+              const filtered = (Array.isArray(list) ? list : []).filter(st => (Number(st.availableSeats) || 0) > 0);
+              return [hall._id, filtered];
+            } catch {
+              return [hall._id, []];
+            }
+          })
+        );
+
+        const map = {};
+        for (const [hallId, list] of pairs) map[hallId] = list;
+        setShowtimesByHall(map);
+      }
     } catch (err) {
       Alert.alert('Error', err.response?.data?.message || 'Failed to load halls');
     } finally {
@@ -101,7 +115,6 @@ export default function HallListScreen({ navigation }) {
 
   useFocusEffect(
     useCallback(() => {
-      checkRole();
       fetchHallsAndShowtimes();
     }, [])
   );
@@ -113,6 +126,54 @@ export default function HallListScreen({ navigation }) {
   const onRefresh = () => {
     setRefreshing(true);
     fetchHallsAndShowtimes();
+  };
+
+  const confirmDeleteHall = (hall) => {
+    Alert.alert(
+      'Delete Hall',
+      `Are you sure you want to delete "${hall.name}"?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await API.delete(`/halls/${hall._id}`);
+              Alert.alert('Success', 'Hall deleted successfully');
+              fetchHallsAndShowtimes();
+            } catch (err) {
+              Alert.alert('Error', err.response?.data?.message || 'Failed to delete hall');
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const confirmDeleteShowtime = (showtime) => {
+    const movieTitle = showtime.movie?.title || 'Movie';
+    const date = formatDateShort(showtime.date);
+    Alert.alert(
+      'Delete Showtime',
+      `Delete this showtime?\n\n${movieTitle}\n${date} • ${showtime.startTime} - ${showtime.endTime}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await API.delete(`/showtimes/${showtime._id}`);
+              Alert.alert('Success', 'Showtime deleted successfully');
+              fetchHallsAndShowtimes();
+            } catch (err) {
+              Alert.alert('Error', err.response?.data?.message || 'Failed to delete showtime');
+            }
+          },
+        },
+      ]
+    );
   };
 
   const selectedHall = useMemo(
@@ -139,32 +200,19 @@ export default function HallListScreen({ navigation }) {
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>Halls</Text>
-
-        {isAdmin ? (
-          <TouchableOpacity
-            style={styles.addBtn}
-            onPress={() => navigation.navigate('AddHall')}
-          >
-            <Ionicons name="add" size={24} color="#fff" />
-          </TouchableOpacity>
-        ) : (
-          <View style={{ width: 40 }} />
-        )}
+        <View style={styles.headerCenter}>
+          <Text style={styles.headerTitle}>AVAILABLE{"\n"}HALLS</Text>
+          <Text style={styles.headerSubtitle}>{halls.length} halls</Text>
+        </View>
+        <View style={{ width: 40 }} />
       </View>
 
       {halls.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Ionicons name="business-outline" size={60} color="#3a3a4e" />
-          <Text style={styles.emptyText}>No halls yet</Text>
-          {isAdmin && (
-            <TouchableOpacity
-              style={styles.addFirstBtn}
-              onPress={() => navigation.navigate('AddHall')}
-            >
-              <Text style={styles.addFirstBtnText}>Add First Hall</Text>
-            </TouchableOpacity>
-          )}
+          <Text style={styles.emptyText}>
+            {movieId ? 'No available halls for this movie' : 'No halls yet'}
+          </Text>
         </View>
       ) : (
         <>
@@ -179,7 +227,7 @@ export default function HallListScreen({ navigation }) {
               />
             }
           >
-            <Text style={styles.sectionTitle}>Available Halls</Text>
+            <Text style={styles.sectionTitle}>AVAILABLE HALLS</Text>
 
             {halls.map((hall) => {
               const isSelected = hall._id === selectedHallId;
@@ -199,11 +247,27 @@ export default function HallListScreen({ navigation }) {
                   activeOpacity={0.9}
                   onPress={() => setSelectedHallId(hall._id)}
                 >
+                  {!!hall.bannerUrl && (
+                    <View style={styles.bannerContainer}>
+                      <Image
+                        source={{ uri: hall.bannerUrl }}
+                        style={styles.bannerImage}
+                        resizeMode="cover"
+                      />
+                      <View style={styles.sponsoredBadge}>
+                        <Text style={styles.sponsoredText}>SPONSORED</Text>
+                      </View>
+                    </View>
+                  )}
+
                   <View style={styles.hallTopRow}>
                     <View style={{ flex: 1 }}>
                       <View style={styles.hallTitleRow}>
+                        <View style={styles.hallIconWrap}>
+                          <Ionicons name="business-outline" size={16} color="#e50914" />
+                        </View>
                         <Text style={styles.hallName} numberOfLines={1}>
-                          {hall.name}
+                          {String(hall.name || '').toUpperCase()}
                         </Text>
                         <View style={[styles.typeBadge, { borderColor: typeColor }]}>
                           <Text style={[styles.typeBadgeText, { color: typeColor }]}>
@@ -265,19 +329,13 @@ export default function HallListScreen({ navigation }) {
                   )}
 
                   <View style={styles.showtimeHeaderRow}>
-                    <Text style={styles.showtimeTitle}>Showtime Slots</Text>
-                    {isAdmin && (
-                      <TouchableOpacity
-                        onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
-                        style={styles.editBtn}
-                      >
-                        <Ionicons name="create-outline" size={18} color="#fff" />
-                      </TouchableOpacity>
-                    )}
+                    <Text style={styles.showtimeTitle}>SHOWTIME SLOTS</Text>
                   </View>
 
                   {showtimes.length === 0 ? (
-                    <Text style={styles.emptySmallText}>No showtimes for this hall yet</Text>
+                    <Text style={styles.emptySmallText}>
+                      {movieId ? 'No available showtimes for this movie' : 'No showtimes for this hall yet'}
+                    </Text>
                   ) : (
                     <View style={styles.showtimeGrid}>
                       {showtimes.slice(0, 4).map((st) => {
@@ -301,25 +359,9 @@ export default function HallListScreen({ navigation }) {
                             }}
                             activeOpacity={0.85}
                           >
-                            <View style={styles.showtimeTopRow}>
-                              <Text style={styles.showtimeBtnTime} numberOfLines={1}>
-                                {st.startTime}
-                              </Text>
-                              {isAdmin ? (
-                                <TouchableOpacity
-                                  style={styles.manageSeatsBtn}
-                                  activeOpacity={0.85}
-                                  onPress={() =>
-                                    navigation.navigate('SeatManagement', {
-                                      showtimeId: st._id,
-                                      hallName: hall.name,
-                                    })
-                                  }
-                                >
-                                  <Ionicons name="settings-outline" size={16} color="#fff" />
-                                </TouchableOpacity>
-                              ) : null}
-                            </View>
+                            <Text style={styles.showtimeBtnTime} numberOfLines={1}>
+                              {st.startTime}
+                            </Text>
                             <Text style={styles.showtimeBtnSub} numberOfLines={1}>
                               {movieTitle}
                             </Text>
@@ -335,19 +377,6 @@ export default function HallListScreen({ navigation }) {
               );
             })}
           </ScrollView>
-
-          {isAdmin && (
-            <View style={styles.bottomBar}>
-              <TouchableOpacity
-                style={styles.bottomBtn}
-                onPress={() => navigation.navigate('AddShowtime', { hallId: selectedHall?._id })}
-                activeOpacity={0.9}
-              >
-                <Ionicons name="time-outline" size={18} color="#fff" />
-                <Text style={styles.bottomBtnText}>ADD SHOWTIME</Text>
-              </TouchableOpacity>
-            </View>
-          )}
         </>
       )}
     </View>
@@ -381,6 +410,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#1a1a2e',
   },
+  headerCenter: {
+    flex: 1,
+    paddingLeft: 12,
+  },
   backBtn: {
     width: 40,
     height: 40,
@@ -392,14 +425,30 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontFamily: 'CinzelBold',
     letterSpacing: 2,
+    lineHeight: 22,
   },
-  addBtn: {
+  headerSubtitle: {
+    marginTop: 6,
+    color: '#a0a0a0',
+    fontFamily: 'CinzelRegular',
+    fontSize: 12,
+  },
+  addHallBtn: {
     backgroundColor: '#e50914',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 14,
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+  },
+  addHallBtnText: {
+    color: '#ffffff',
+    fontFamily: 'CinzelBold',
+    fontSize: 12,
+    lineHeight: 14,
+    letterSpacing: 1,
+    textAlign: 'left',
   },
   emptyContainer: {
     flex: 1,
@@ -431,7 +480,7 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 12,
     color: '#ffffff',
     fontFamily: 'CinzelBold',
     paddingVertical: 12,
@@ -448,6 +497,59 @@ const styles = StyleSheet.create({
   hallCardSelected: {
     borderColor: '#e50914',
   },
+  bannerContainer: {
+    width: '100%',
+    height: 120,
+    borderRadius: 10,
+    marginBottom: 16,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#050510',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+  },
+  bannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  sponsoredBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  sponsoredText: {
+    color: '#fff',
+    fontSize: 9,
+    fontFamily: 'CinzelBold',
+    letterSpacing: 2,
+  },
+  cardActions: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    flexDirection: 'row',
+    gap: 8,
+    zIndex: 2,
+  },
+  cardActionBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardActionBtnDanger: {
+    backgroundColor: 'rgba(229, 9, 20, 0.7)',
+  },
   hallTopRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -458,6 +560,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     marginBottom: 6,
+  },
+  hallIconWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+    backgroundColor: 'rgba(229, 9, 20, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(229, 9, 20, 0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   hallName: {
     color: '#ffffff',
@@ -562,16 +674,8 @@ const styles = StyleSheet.create({
   showtimeTitle: {
     color: '#ffffff',
     fontFamily: 'CinzelBold',
-    fontSize: 12,
+    fontSize: 11,
     letterSpacing: 2,
-  },
-  editBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: '#e50914',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   emptySmallText: {
     marginTop: 10,
@@ -594,11 +698,19 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 12,
   },
-  showtimeTopRow: {
-    flexDirection: 'row',
+  showtimeDeleteIcon: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    width: 26,
+    height: 26,
+    borderRadius: 9,
+    backgroundColor: 'rgba(229, 9, 20, 0.75)',
+    justifyContent: 'center',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    zIndex: 2,
   },
   showtimeBtnTime: {
     color: '#ffffff',

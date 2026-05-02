@@ -1,16 +1,50 @@
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import API from '../services/api';
 
 export default function ProfileScreen({ navigation }) {
-    const handleLogout = async () => {
+    const [userData, setUserData] = useState(null);
+    const [bookingCount, setBookingCount] = useState(0);
+
+    const loadUserData = async () => {
+        try {
+            let stored = await AsyncStorage.getItem('user');
+            if (!stored) {
+                stored = await AsyncStorage.getItem('userData');
+            }
+            if (stored) {
+                setUserData(JSON.parse(stored));
+            }
+            // Fetch booking count
+            // Assuming there's a /bookings/my endpoint, fallback to 0 if fails
+            try {
+                // const res = await API.get('/bookings/my');
+                // setBookingCount(res.data.data?.length || 0);
+            } catch (err) {
+                console.log('Error fetching bookings count', err);
+            }
+        } catch (error) {
+            console.log('Error loading user data', error);
+        }
+    };
+
+    useFocusEffect(
+        useCallback(() => {
+            loadUserData();
+        }, [])
+    );
+
+    const handleLogout = () => {
         Alert.alert('Logout', 'Are you sure you want to logout?', [
             { text: 'Cancel', style: 'cancel' },
             { 
                 text: 'Logout', 
                 style: 'destructive',
                 onPress: async () => {
-                    await AsyncStorage.removeItem('userToken');
+                    await AsyncStorage.multiRemove(['userToken', 'userData']);
                     navigation.reset({
                         index: 0,
                         routes: [{ name: 'Login' }],
@@ -20,24 +54,96 @@ export default function ProfileScreen({ navigation }) {
         ]);
     };
 
+    const ActionItem = ({ icon, iconBg, iconColor, title, subtitle, onPress }) => (
+        <TouchableOpacity style={styles.actionCard} onPress={onPress}>
+            <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>
+                <Ionicons name={icon} size={24} color={iconColor} />
+            </View>
+            <View style={styles.actionText}>
+                <Text style={styles.actionTitle}>{title}</Text>
+                <Text style={styles.actionSubtitle}>{subtitle}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#a0a0a0" />
+        </TouchableOpacity>
+    );
+
     return (
         <View style={styles.container}>
+            {/* Header */}
             <View style={styles.header}>
-                <Text style={styles.headerTitle}>Profile</Text>
+                <Ionicons name="film" size={24} color="#e50914" />
+                <Text style={styles.headerTitle}>CinePass</Text>
             </View>
 
-            <View style={styles.content}>
-                <View style={styles.avatarContainer}>
-                    <Ionicons name="person-circle-outline" size={100} color="#e50914" />
-                    <Text style={styles.name}>Movie Fan</Text>
-                    <Text style={styles.email}>user@cinepass.com</Text>
+            <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+                {/* User Info Card */}
+                <View style={styles.userInfoCard}>
+                    <View style={styles.avatarCircle}>
+                        <Ionicons name="person" size={30} color="#e50914" />
+                    </View>
+                    <View style={styles.userInfoText}>
+                        <Text style={styles.username}>
+                            {userData?.name ? userData.name.toUpperCase() : 'USER'}
+                        </Text>
+                        <Text style={styles.email}>
+                            {userData?.email || 'user@cinepass.com'}
+                        </Text>
+                        <Text style={styles.bookingCount}>
+                            {bookingCount} bookings
+                        </Text>
+                    </View>
                 </View>
 
-                <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-                    <Ionicons name="log-out-outline" size={24} color="#fff" />
-                    <Text style={styles.logoutText}>Logout</Text>
-                </TouchableOpacity>
-            </View>
+                <Text style={styles.sectionLabel}>Quick Actions</Text>
+
+                {/* Action Items */}
+                <ActionItem 
+                    icon="ticket-outline"
+                    iconBg="rgba(229,9,20,0.2)"
+                    iconColor="#e50914"
+                    title="My Bookings"
+                    subtitle="View your ticket history"
+                    onPress={() => navigation.navigate('Tickets')} // Assuming Tickets tab handles it or a MyBookings screen
+                />
+
+                <ActionItem 
+                    icon="chatbubble-outline"
+                    iconBg="rgba(29,158,117,0.2)"
+                    iconColor="#1D9E75"
+                    title="Submit Feedback"
+                    subtitle="Share your experience"
+                    onPress={() => navigation.navigate('FeedbackForm')}
+                />
+
+                {userData?.role?.toString().toLowerCase().trim() === 'admin' && (
+                    <ActionItem 
+                        icon="business-outline"
+                        iconBg="rgba(229,9,20,0.2)"
+                        iconColor="#e50914"
+                        title="Hall Management"
+                        subtitle="Manage halls and showtimes"
+                        onPress={() => navigation.navigate('AdminHallManagement')}
+                    />
+                )}
+
+                <ActionItem 
+                    icon="pricetag-outline"
+                    iconBg="rgba(186,117,23,0.2)"
+                    iconColor="#BA7517"
+                    title="Promotions"
+                    subtitle="View available offers"
+                    onPress={() => navigation.navigate('Promotions')}
+                />
+
+                <ActionItem 
+                    icon="log-out-outline"
+                    iconBg="rgba(229,9,20,0.2)"
+                    iconColor="#e50914"
+                    title="Logout"
+                    subtitle="Sign out of your account"
+                    onPress={handleLogout}
+                />
+            </ScrollView>
         </View>
     );
 }
@@ -48,56 +154,94 @@ const styles = StyleSheet.create({
         backgroundColor: '#0a0a1a',
     },
     header: {
-        paddingTop: 50,
-        paddingBottom: 16,
-        paddingHorizontal: 20,
-        borderBottomWidth: 1,
-        borderBottomColor: '#1a1a2e',
+        flexDirection: 'row',
         alignItems: 'center',
+        paddingTop: 56,
+        paddingBottom: 20,
+        paddingHorizontal: 20,
+        backgroundColor: '#0a0a1a',
+        gap: 8,
     },
     headerTitle: {
         fontSize: 22,
         color: '#ffffff',
         fontFamily: 'CinzelBold',
-        letterSpacing: 2,
     },
     content: {
-        flex: 1,
         padding: 20,
+        paddingBottom: 40,
+    },
+    userInfoCard: {
+        backgroundColor: '#1a0a0a', // dark red tint fallback
+        borderRadius: 16,
+        padding: 20,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+    },
+    avatarCircle: {
+        width: 60,
+        height: 60,
+        borderRadius: 30,
+        backgroundColor: 'rgba(229,9,20,0.2)',
+        justifyContent: 'center',
         alignItems: 'center',
     },
-    avatarContainer: {
-        alignItems: 'center',
-        marginTop: 40,
-        marginBottom: 60,
+    userInfoText: {
+        flex: 1,
     },
-    name: {
-        color: '#fff',
-        fontSize: 24,
+    username: {
         fontFamily: 'CinzelBold',
-        marginTop: 16,
+        color: '#fff',
+        fontSize: 18,
     },
     email: {
-        color: '#a0a0a0',
-        fontSize: 14,
         fontFamily: 'CinzelRegular',
-        marginTop: 8,
+        color: '#a0a0a0',
+        fontSize: 13,
+        marginTop: 2,
     },
-    logoutBtn: {
-        flexDirection: 'row',
-        backgroundColor: '#e50914',
-        paddingHorizontal: 32,
-        paddingVertical: 14,
-        borderRadius: 12,
-        alignItems: 'center',
-        gap: 8,
-        width: '100%',
-        justifyContent: 'center',
+    bookingCount: {
+        fontFamily: 'CinzelRegular',
+        color: '#e50914',
+        fontSize: 12,
+        marginTop: 4,
     },
-    logoutText: {
-        color: '#ffffff',
-        fontSize: 16,
+    sectionLabel: {
         fontFamily: 'CinzelBold',
-        letterSpacing: 2,
+        color: '#fff',
+        fontSize: 18,
+        marginTop: 24,
+        marginBottom: 12,
+    },
+    actionCard: {
+        backgroundColor: '#1a1a2e',
+        borderRadius: 12,
+        padding: 16,
+        marginBottom: 10,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 16,
+    },
+    iconWrap: {
+        width: 48,
+        height: 48,
+        borderRadius: 12,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    actionText: {
+        flex: 1,
+    },
+    actionTitle: {
+        fontFamily: 'CinzelBold',
+        color: '#fff',
+        fontSize: 15,
+        marginBottom: 2,
+    },
+    actionSubtitle: {
+        fontFamily: 'CinzelRegular',
+        color: '#a0a0a0',
+        fontSize: 12,
     },
 });

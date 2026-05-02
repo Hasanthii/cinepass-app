@@ -20,6 +20,8 @@ import AddShowtimeScreen from './src/screens/halls/AddShowtimeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import AdminProfileScreen from './src/screens/AdminProfileScreen';
 import AdminMovieManagementScreen from './src/screens/admin/AdminMovieManagementScreen';
+import AdminHallManagementScreen from './src/screens/admin/AdminHallManagementScreen';
+import AdminSeatManagementScreen from './src/screens/admin/AdminSeatManagementScreen';
 import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
 import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
@@ -38,6 +40,17 @@ import ApplyPromoScreen from './src/screens/promotions/ApplyPromoScreen';
 import AdminPromotionListScreen from './src/screens/admin/promotions/AdminPromotionListScreen';
 import AdminAddPromotionScreen from './src/screens/admin/promotions/AdminAddPromotionScreen';
 import AdminEditPromotionScreen from './src/screens/admin/promotions/AdminEditPromotionScreen';
+
+// Feedback Screens (User)
+import FeedbackFormScreen from './src/screens/feedback/FeedbackFormScreen';
+import MyFeedbackScreen from './src/screens/feedback/MyFeedbackScreen';
+import FeedbackSuccessScreen from './src/screens/feedback/FeedbackSuccessScreen';
+
+// Feedback Screens (Admin)
+import AdminFeedbackDashboard from './src/screens/admin/feedback/AdminFeedbackDashboard';
+import AdminFeedbackListScreen from './src/screens/admin/feedback/AdminFeedbackListScreen';
+import AdminFeedbackDetailScreen from './src/screens/admin/feedback/AdminFeedbackDetailScreen';
+import AdminFeedbackReplyScreen from './src/screens/admin/feedback/AdminFeedbackReplyScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
