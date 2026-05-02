@@ -112,6 +112,17 @@ export default function ProfileScreen({ navigation }) {
                     onPress={() => navigation.navigate('FeedbackForm')}
                 />
 
+                {userData?.role?.toString().toLowerCase().trim() === 'admin' && (
+                    <ActionItem 
+                        icon="business-outline"
+                        iconBg="rgba(229,9,20,0.2)"
+                        iconColor="#e50914"
+                        title="Hall Management"
+                        subtitle="Manage halls and showtimes"
+                        onPress={() => navigation.navigate('HallList')}
+                    />
+                )}
+
                 <ActionItem 
                     icon="pricetag-outline"
                     iconBg="rgba(186,117,23,0.2)"
