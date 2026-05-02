@@ -34,6 +34,14 @@ app.use('/api/promotions', require('./routes/promotionRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
 app.use('/api/payments', require('./routes/paymentRoutes'));
 
+// Test route
+app.get('/', (req, res) => {
+  res.json({
+    server: '✅ Server is running!',
+    database: mongoose.connection.readyState === 1 ? '✅ Connected' : '❌ Not connected',
+    databaseName: mongoose.connection.name
+  });
+});
 
 // Global Error Handler
 app.use((err, req, res, next) => {
