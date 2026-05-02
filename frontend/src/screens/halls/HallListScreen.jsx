@@ -57,20 +57,6 @@ export default function HallListScreen({ navigation, route }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedHallId, setSelectedHallId] = useState(null);
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  const checkRole = async () => {
-    try {
-      const userDataStr = await AsyncStorage.getItem('userData');
-      if (userDataStr) {
-        const userData = JSON.parse(userDataStr);
-        const role = userData?.role?.toString().toLowerCase().trim();
-        setIsAdmin(role === 'admin' || userData?.isAdmin === true);
-      }
-    } catch (err) {
-      console.log('Error reading role', err);
-    }
-  };
 
   const fetchHallsAndShowtimes = async () => {
     try {
@@ -128,7 +114,6 @@ export default function HallListScreen({ navigation, route }) {
 
   useFocusEffect(
     useCallback(() => {
-      checkRole();
       fetchHallsAndShowtimes();
     }, [])
   );
@@ -215,21 +200,10 @@ export default function HallListScreen({ navigation, route }) {
         </TouchableOpacity>
 
         <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>HALL{"\n"}MANAGEMENT</Text>
+          <Text style={styles.headerTitle}>AVAILABLE{"\n"}HALLS</Text>
           <Text style={styles.headerSubtitle}>{halls.length} halls</Text>
         </View>
-
-        {isAdmin ? (
-          <TouchableOpacity
-            style={styles.addHallBtn}
-            onPress={() => navigation.navigate('AddHall')}
-          >
-            <Ionicons name="add" size={18} color="#fff" />
-            <Text style={styles.addHallBtnText}>Add{"\n"}Hall</Text>
-          </TouchableOpacity>
-        ) : (
-          <View style={{ width: 40 }} />
-        )}
+        <View style={{ width: 40 }} />
       </View>
 
       {halls.length === 0 ? (
@@ -238,14 +212,6 @@ export default function HallListScreen({ navigation, route }) {
           <Text style={styles.emptyText}>
             {movieId ? 'No available halls for this movie' : 'No halls yet'}
           </Text>
-          {isAdmin && (
-            <TouchableOpacity
-              style={styles.addFirstBtn}
-              onPress={() => navigation.navigate('AddHall')}
-            >
-              <Text style={styles.addFirstBtnText}>Add First Hall</Text>
-            </TouchableOpacity>
-          )}
         </View>
       ) : (
         <>
@@ -280,25 +246,6 @@ export default function HallListScreen({ navigation, route }) {
                   activeOpacity={0.9}
                   onPress={() => setSelectedHallId(hall._id)}
                 >
-                  {isAdmin && (
-                    <View style={styles.cardActions}>
-                      <TouchableOpacity
-                        onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
-                        style={styles.cardActionBtn}
-                        activeOpacity={0.85}
-                      >
-                        <Ionicons name="create-outline" size={16} color="#fff" />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => confirmDeleteHall(hall)}
-                        style={[styles.cardActionBtn, styles.cardActionBtnDanger]}
-                        activeOpacity={0.85}
-                      >
-                        <Ionicons name="trash-outline" size={16} color="#fff" />
-                      </TouchableOpacity>
-                    </View>
-                  )}
-
                   <View style={styles.hallTopRow}>
                     <View style={{ flex: 1 }}>
                       <View style={styles.hallTitleRow}>
@@ -394,15 +341,6 @@ export default function HallListScreen({ navigation, route }) {
                             }}
                             activeOpacity={0.85}
                           >
-                            {isAdmin && (
-                              <TouchableOpacity
-                                style={styles.showtimeDeleteIcon}
-                                onPress={() => confirmDeleteShowtime(st)}
-                                activeOpacity={0.85}
-                              >
-                                <Ionicons name="trash-outline" size={14} color="#fff" />
-                              </TouchableOpacity>
-                            )}
                             <Text style={styles.showtimeBtnTime} numberOfLines={1}>
                               {st.startTime}
                             </Text>
@@ -421,19 +359,6 @@ export default function HallListScreen({ navigation, route }) {
               );
             })}
           </ScrollView>
-
-          {isAdmin && (
-            <View style={styles.bottomBar}>
-              <TouchableOpacity
-                style={styles.bottomBtn}
-                onPress={() => navigation.navigate('AddShowtime', { hallId: selectedHall?._id })}
-                activeOpacity={0.9}
-              >
-                <Ionicons name="time-outline" size={18} color="#fff" />
-                <Text style={styles.bottomBtnText}>ADD SHOWTIME</Text>
-              </TouchableOpacity>
-            </View>
-          )}
         </>
       )}
     </View>

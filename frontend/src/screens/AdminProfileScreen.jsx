@@ -32,7 +32,7 @@ const MODULES = [
     icon: 'business-outline',
     iconColor: '#e50914',
     iconBg: 'rgba(229,9,20,0.15)',
-    route: 'HallList',       // Stack screen name
+    route: 'AdminHallManagement', // Dedicated admin hall management screen
   },
   {
     id: 'seats',
