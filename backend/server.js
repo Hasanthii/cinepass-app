@@ -7,12 +7,6 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Request Logging Middleware
-app.use((req, res, next) => {
-  console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
-  next();
-});
-
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
     console.log('✅ MongoDB connected successfully!');
@@ -35,22 +29,14 @@ app.use('/api/feedback', require('./routes/feedbackRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
 app.use('/api/payments', require('./routes/paymentRoutes'));
 
+
+
 // Test route
 app.get('/', (req, res) => {
   res.json({
     server: '✅ Server is running!',
     database: mongoose.connection.readyState === 1 ? '✅ Connected' : '❌ Not connected',
     databaseName: mongoose.connection.name
-  });
-});
-
-// Global Error Handler
-app.use((err, req, res, next) => {
-  console.error('--- GLOBAL ERROR ---');
-  console.error(err.stack);
-  res.status(500).json({
-    success: false,
-    message: err.message || 'Internal Server Error'
   });
 });
 

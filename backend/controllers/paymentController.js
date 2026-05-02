@@ -3,8 +3,6 @@ const Booking = require('../models/Booking');
 
 // CREATE: processPayment - POST /api/payments/process
 exports.processPayment = async (req, res) => {
-  console.log('--- Process Payment Request ---');
-  console.log('Body:', JSON.stringify(req.body, null, 2));
   try {
     const { bookingId, paymentMethod, amount, cardLastFour, cardBrand } = req.body;
     const userId = req.user.id;
@@ -59,7 +57,6 @@ exports.processPayment = async (req, res) => {
       });
     }
   } catch (error) {
-    console.error('Payment Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -80,7 +77,6 @@ exports.getPaymentByBooking = async (req, res) => {
       data: payment,
     });
   } catch (error) {
-    console.error('Payment Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -109,7 +105,6 @@ exports.getAllPayments = async (req, res) => {
       data: payments,
     });
   } catch (error) {
-    console.error('Payment Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -145,7 +140,6 @@ exports.refundPayment = async (req, res) => {
       data: payment,
     });
   } catch (error) {
-    console.error('Payment Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -166,7 +160,6 @@ exports.getPaymentById = async (req, res) => {
       data: payment,
     });
   } catch (error) {
-    console.error('Payment Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

@@ -1,5 +1,5 @@
 const config = {
-  API_URL: 'http://172.20.10.9:5000/api',
+  API_URL: 'https://cinepass-backend-0d9r.onrender.com/api',
 };
 
 export default config;
