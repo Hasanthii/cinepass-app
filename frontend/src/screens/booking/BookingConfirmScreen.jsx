@@ -5,12 +5,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   TextInput,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import API from '../../services/api';
 
@@ -42,8 +42,40 @@ export default function BookingConfirmScreen({ navigation, route }) {
   const [cardNumber, setCardNumber] = useState('');
   const [cardBrand, setCardBrand] = useState('Visa');
   const [loading, setLoading] = useState(false);
+  const [promoCode, setPromoCode] = useState('');
+  const [discount, setDiscount] = useState(0);
+  const [appliedPromo, setAppliedPromo] = useState(null);
+  const [verifyingPromo, setVerifyingPromo] = useState(false);
+
+  const handleApplyPromo = async () => {
+    if (!promoCode.trim()) return;
+    
+    try {
+      setVerifyingPromo(true);
+      const res = await API.post('/promotions/validate', {
+        promoCode: promoCode.trim(),
+        totalAmount,
+        ticketCount: selectedSeats.length
+      });
+      
+      if (res.data.success) {
+        setDiscount(res.data.data.discountAmount);
+        setAppliedPromo(promoCode.trim().toUpperCase());
+        Alert.alert('Success', `Promo code applied! You saved $${res.data.data.discountAmount}`);
+      }
+    } catch (error) {
+      const msg = error.response?.data?.message || 'Invalid promo code';
+      Alert.alert('Error', msg);
+      setDiscount(0);
+      setAppliedPromo(null);
+    } finally {
+      setVerifyingPromo(false);
+    }
+  };
 
   const handleProceedToPayment = async () => {
+    console.log('--- Proceeding to Payment ---');
+    console.log('Using API URL:', API.defaults.baseURL);
     try {
       setLoading(true);
 
@@ -54,6 +86,8 @@ export default function BookingConfirmScreen({ navigation, route }) {
         hallId,
         seatIds: selectedSeats.map((s) => s._id),
         pricePerSeat,
+        discountAmount: discount,
+        appliedPromo: appliedPromo,
       });
 
       if (!bookingRes.data.success) {
@@ -66,7 +100,7 @@ export default function BookingConfirmScreen({ navigation, route }) {
       const paymentData = {
         bookingId: booking._id,
         paymentMethod,
-        amount: totalAmount,
+        amount: totalAmount - discount,
       };
 
       if (paymentMethod === 'card') {
@@ -86,7 +120,7 @@ export default function BookingConfirmScreen({ navigation, route }) {
           bookingNumber: booking.bookingNumber,
           movieTitle,
           seats: selectedSeats.map((s) => s.seatCode).join(', '),
-          totalAmount,
+          totalAmount: totalAmount - discount,
           showtime,
           hallName,
           paymentMethod,
@@ -95,7 +129,9 @@ export default function BookingConfirmScreen({ navigation, route }) {
         Alert.alert('Payment Failed', paymentRes.data.message || 'Try again.');
       }
     } catch (error) {
-      Alert.alert('Error', error.message || 'Something went wrong');
+      console.error('Booking/Payment Error:', error);
+      const msg = error.response?.data?.message || error.message || 'Something went wrong';
+      Alert.alert('Error', msg);
     } finally {
       setLoading(false);
     }
@@ -146,16 +182,51 @@ export default function BookingConfirmScreen({ navigation, route }) {
             <Text style={styles.detailLabel}>Number of Seats</Text>
             <Text style={styles.detailValue}>{selectedSeats.length}</Text>
           </View>
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Price per Seat</Text>
-            <Text style={styles.detailValue}>${pricePerSeat}</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.detailRow}>
-            <Text style={styles.totalLabel}>Total Amount</Text>
-            <Text style={styles.totalValue}>${totalAmount}</Text>
-          </View>
-        </View>
+           <View style={styles.detailRow}>
+             <Text style={styles.detailLabel}>Price per Seat</Text>
+             <Text style={styles.detailValue}>${pricePerSeat}</Text>
+           </View>
+           {discount > 0 && (
+             <View style={styles.detailRow}>
+               <Text style={[styles.detailLabel, { color: '#4caf50' }]}>Promo Discount</Text>
+               <Text style={[styles.detailValue, { color: '#4caf50' }]}>-${discount}</Text>
+             </View>
+           )}
+           <View style={styles.divider} />
+           <View style={styles.detailRow}>
+             <Text style={styles.totalLabel}>Total Amount</Text>
+             <Text style={styles.totalValue}>${totalAmount - discount}</Text>
+           </View>
+         </View>
+ 
+         {/* Promo Code Card */}
+         <View style={styles.card}>
+           <Text style={styles.sectionTitle}>Promo Code</Text>
+           <View style={styles.promoInputContainer}>
+             <TextInput
+               style={[styles.input, { flex: 1, marginBottom: 0, marginRight: 10 }]}
+               placeholder="Enter Promo Code"
+               placeholderTextColor={COLORS.muted}
+               value={promoCode}
+               onChangeText={setPromoCode}
+               autoCapitalize="characters"
+             />
+             <TouchableOpacity 
+               style={[styles.applyBtn, (!promoCode || verifyingPromo) && styles.applyBtnDisabled]}
+               onPress={handleApplyPromo}
+               disabled={!promoCode || verifyingPromo}
+             >
+               {verifyingPromo ? (
+                 <ActivityIndicator size="small" color="#fff" />
+               ) : (
+                 <Text style={styles.applyBtnText}>APPLY</Text>
+               )}
+             </TouchableOpacity>
+           </View>
+           {appliedPromo && (
+             <Text style={styles.appliedText}>Applied: {appliedPromo}</Text>
+           )}
+         </View>
 
         {/* Payment Method Selector */}
         <Text style={[styles.sectionTitle, { marginLeft: 20, marginBottom: 12 }]}>Payment Method</Text>
@@ -243,7 +314,6 @@ function BrandOption({ label, selected, onSelect }) {
   return (
     <TouchableOpacity 
       style={[styles.brandOption, selected && styles.brandOptionSelected]}
-      onSelect={onSelect}
       onPress={onSelect}
     >
       <Text style={[styles.brandLabel, selected && styles.brandLabelSelected]}>{label}</Text>
@@ -471,5 +541,32 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'CinzelBold',
     letterSpacing: 2,
+  },
+  promoInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  applyBtn: {
+    backgroundColor: '#4caf50',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  applyBtnDisabled: {
+    backgroundColor: '#2e7d32',
+    opacity: 0.5,
+  },
+  applyBtnText: {
+    color: '#fff',
+    fontFamily: 'CinzelBold',
+    fontSize: 12,
+  },
+  appliedText: {
+    color: '#4caf50',
+    fontSize: 12,
+    fontFamily: 'CinzelBold',
+    marginTop: 8,
   },
 });

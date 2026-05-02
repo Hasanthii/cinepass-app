@@ -5,13 +5,13 @@ import {
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  SafeAreaView,
   StatusBar,
   Alert,
   ActivityIndicator,
   RefreshControl,
   ScrollView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import API from '../../services/api';
@@ -204,7 +204,7 @@ export default function MyBookingsScreen({ navigation }) {
             <Text style={styles.emptySubtitle}>Book your first movie now!</Text>
             <TouchableOpacity 
               style={styles.browseBtn}
-              onPress={() => navigation.navigate('MovieList')}
+              onPress={() => navigation.navigate('MainTabs', { screen: 'Home' })}
             >
               <Text style={styles.browseBtnText}>BROWSE MOVIES</Text>
             </TouchableOpacity>

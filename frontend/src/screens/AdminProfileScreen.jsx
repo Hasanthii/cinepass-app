@@ -52,11 +52,20 @@ const MODULES = [
     iconBg: 'rgba(250,204,21,0.15)',
     route: 'AdminPromotionList', // Stack screen name
   },
+  {
+    id: 'bookings',
+    title: 'Booking Management',
+    subtitle: 'View and update bookings',
+    icon: 'ticket-outline',
+    iconColor: '#3b82f6', // blue
+    iconBg: 'rgba(59,130,246,0.15)',
+    route: 'AdminBookings',
+  },
 ];
 
 export default function AdminProfileScreen({ navigation }) {
   const [userData, setUserData] = useState(null);
-  const [stats, setStats] = useState({ movies: 0, halls: 0 });
+  const [stats, setStats] = useState({ movies: 0, halls: 0, totalBookings: 0 });
   const [loadingStats, setLoadingStats] = useState(true);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -79,9 +88,10 @@ export default function AdminProfileScreen({ navigation }) {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [moviesRes, hallsRes] = await Promise.allSettled([
+        const [moviesRes, hallsRes, bookingsRes] = await Promise.allSettled([
           API.get('/movies'),
           API.get('/halls'),
+          API.get('/bookings'),
         ]);
 
         setStats({
@@ -92,6 +102,10 @@ export default function AdminProfileScreen({ navigation }) {
           halls:
             hallsRes.status === 'fulfilled'
               ? (hallsRes.value.data?.halls ?? hallsRes.value.data)?.length ?? 0
+              : 0,
+          totalBookings:
+            bookingsRes.status === 'fulfilled'
+              ? bookingsRes.value.data?.data?.length ?? 0
               : 0,
         });
       } catch (e) {
@@ -197,6 +211,7 @@ export default function AdminProfileScreen({ navigation }) {
           <View style={styles.statsGrid}>
             <StatCard label="Movies"     value={stats.movies} icon="film-outline"     color="#e50914" />
             <StatCard label="Halls"      value={stats.halls}  icon="business-outline" color="#e50914" />
+            <StatCard label="Bookings"   value={stats.totalBookings} icon="ticket-outline"   color="#3b82f6" />
           </View>
         </Animated.View>
 
