@@ -285,6 +285,34 @@ exports.resetSeats = async (req, res) => {
   }
 };
 
+// PUT /api/seats/showtime/:showtimeId/row-price
+exports.updateRowPrice = async (req, res) => {
+  try {
+    const { showtimeId } = req.params;
+    const { row, price } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(showtimeId)) {
+      return res.status(400).json({ success: false, message: 'Invalid showtimeId' });
+    }
+    if (!row || typeof price !== 'number') {
+      return res.status(400).json({ success: false, message: 'Row and valid price are required' });
+    }
+
+    const result = await Seat.updateMany(
+      { showtime: showtimeId, row: row },
+      { $set: { price: price } }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: `Price for row ${row} updated successfully`,
+      data: { matched: result.matchedCount ?? result.n, modified: result.modifiedCount ?? result.nModified },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // DELETE /api/seats/showtime/:showtimeId
 exports.deleteSeatsByShowtime = async (req, res) => {
   try {
