@@ -9,12 +9,13 @@ const COLORS = {
   text: '#ffffff',
   muted: '#a0a0a0',
   primary: '#e50914',
-  available: '#4CAF50',
   selected: '#FFC107',
   booked: '#e50914',
+  blocked: '#607d8b',
 };
 
 function getSeatColor(status, isSelected) {
+  if (status === 'blocked') return COLORS.blocked;
   if (status === 'booked') return COLORS.booked;
   if (isSelected) return COLORS.selected;
   return COLORS.available;
@@ -57,7 +58,7 @@ export default function SeatGrid({ seats, onSeatPress, onRowPress, selectedSeats
                 <View style={styles.rowSeats}>
                   {rowSeats.map((seat) => {
                     const isSelected = selectedSet.has(String(seat._id));
-                    const disabled = !onSeatPress || seat.status === 'booked';
+                    const disabled = !onSeatPress || (!isAdmin && (seat.status === 'booked' || seat.status === 'blocked'));
                     const bg = getSeatColor(seat.status, isSelected);
 
                     return (

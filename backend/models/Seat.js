@@ -29,7 +29,7 @@ const seatSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['available', 'selected', 'booked'],
+      enum: ['available', 'selected', 'booked', 'blocked'],
       default: 'available',
     },
     price: {
