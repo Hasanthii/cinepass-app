@@ -53,19 +53,19 @@ const MODULES = [
     route: 'AdminPromotionList', // Stack screen name
   },
   {
-    id: 'feedback',
-    title: 'Feedback & Reviews',
-    subtitle: 'Manage user feedback',
-    icon: 'chatbubbles-outline',
-    iconColor: '#ec4899', // pinkish
-    iconBg: 'rgba(236,72,153,0.15)',
-    route: 'AdminFeedbackDashboard',
+    id: 'bookings',
+    title: 'Booking Management',
+    subtitle: 'View and update bookings',
+    icon: 'ticket-outline',
+    iconColor: '#3b82f6', // blue
+    iconBg: 'rgba(59,130,246,0.15)',
+    route: 'AdminBookings',
   },
 ];
 
 export default function AdminProfileScreen({ navigation }) {
   const [userData, setUserData] = useState(null);
-  const [stats, setStats] = useState({ movies: 0, halls: 0, feedbackPending: 0 });
+  const [stats, setStats] = useState({ movies: 0, halls: 0, totalBookings: 0 });
   const [loadingStats, setLoadingStats] = useState(true);
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -88,10 +88,10 @@ export default function AdminProfileScreen({ navigation }) {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const [moviesRes, hallsRes, feedbackRes] = await Promise.allSettled([
+        const [moviesRes, hallsRes, bookingsRes] = await Promise.allSettled([
           API.get('/movies'),
           API.get('/halls'),
-          API.get('/feedback/stats'),
+          API.get('/bookings'),
         ]);
 
         setStats({
@@ -103,9 +103,9 @@ export default function AdminProfileScreen({ navigation }) {
             hallsRes.status === 'fulfilled'
               ? (hallsRes.value.data?.halls ?? hallsRes.value.data)?.length ?? 0
               : 0,
-          feedbackPending:
-            feedbackRes.status === 'fulfilled'
-              ? feedbackRes.value.data?.data?.pending ?? 0
+          totalBookings:
+            bookingsRes.status === 'fulfilled'
+              ? bookingsRes.value.data?.data?.length ?? 0
               : 0,
         });
       } catch (e) {
@@ -214,6 +214,7 @@ export default function AdminProfileScreen({ navigation }) {
           <View style={styles.statsGrid}>
             <StatCard label="Movies"     value={stats.movies} icon="film-outline"     color="#e50914" />
             <StatCard label="Halls"      value={stats.halls}  icon="business-outline" color="#e50914" />
+            <StatCard label="Bookings"   value={stats.totalBookings} icon="ticket-outline"   color="#3b82f6" />
           </View>
         </Animated.View>
 

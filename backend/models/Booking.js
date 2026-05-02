@@ -81,6 +81,14 @@ const bookingSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    discountAmount: {
+      type: Number,
+      default: 0,
+    },
+    appliedPromo: {
+      type: String,
+      default: null,
+    },
   },
   {
     timestamps: true,
