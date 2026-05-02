@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StatusBar,
-  RefreshControl,
   ScrollView,
   Alert,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -231,22 +231,18 @@ export default function AdminHallManagementScreen({ navigation }) {
                   activeOpacity={0.9}
                   onPress={() => setSelectedHallId(hall._id)}
                 >
-                  <View style={styles.cardActions}>
-                    <TouchableOpacity
-                      onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
-                      style={styles.cardActionBtn}
-                      activeOpacity={0.85}
-                    >
-                      <Ionicons name="create-outline" size={16} color="#fff" />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => confirmDeleteHall(hall)}
-                      style={[styles.cardActionBtn, styles.cardActionBtnDanger]}
-                      activeOpacity={0.85}
-                    >
-                      <Ionicons name="trash-outline" size={16} color="#fff" />
-                    </TouchableOpacity>
-                  </View>
+                  {!!hall.bannerUrl && (
+                    <View style={styles.bannerContainer}>
+                      <Image
+                        source={{ uri: hall.bannerUrl }}
+                        style={styles.bannerImage}
+                        resizeMode="cover"
+                      />
+                      <View style={styles.sponsoredBadge}>
+                        <Text style={styles.sponsoredText}>SPONSORED</Text>
+                      </View>
+                    </View>
+                  )}
 
                   <View style={styles.hallTopRow}>
                     <View style={{ flex: 1 }}>
@@ -268,9 +264,28 @@ export default function AdminHallManagementScreen({ navigation }) {
                       </Text>
                     </View>
 
-                    <View style={styles.priceBox}>
-                      <Text style={styles.priceLabel}>PER SEAT</Text>
-                      <Text style={styles.priceText}>${hall.pricePerSeat}</Text>
+                    <View style={styles.rightColumn}>
+                      <View style={styles.cardActionsStatic}>
+                        <TouchableOpacity
+                          onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
+                          style={styles.cardActionBtn}
+                          activeOpacity={0.85}
+                        >
+                          <Ionicons name="create-outline" size={16} color="#fff" />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => confirmDeleteHall(hall)}
+                          style={[styles.cardActionBtn, styles.cardActionBtnDanger]}
+                          activeOpacity={0.85}
+                        >
+                          <Ionicons name="trash-outline" size={16} color="#fff" />
+                        </TouchableOpacity>
+                      </View>
+
+                      <View style={styles.priceBox}>
+                        <Text style={styles.priceLabel}>PER SEAT</Text>
+                        <Text style={styles.priceText}>${hall.pricePerSeat}</Text>
+                      </View>
                     </View>
                   </View>
 
@@ -330,18 +345,9 @@ export default function AdminHallManagementScreen({ navigation }) {
                         const movieTitle = st.movie?.title || 'Movie';
                         const date = formatDateShort(st.date);
                         return (
-                          <TouchableOpacity
+                          <View
                             key={st._id}
                             style={styles.showtimeBtn}
-                            onPress={() => {
-                              navigation.navigate('SeatSelection', {
-                                showtimeId: st._id,
-                                hallName: hall.name,
-                                showtime: st.startTime,
-                                pricePerSeat: hall.pricePerSeat,
-                              });
-                            }}
-                            activeOpacity={0.85}
                           >
                             <TouchableOpacity
                               style={styles.showtimeDeleteIcon}
@@ -359,7 +365,7 @@ export default function AdminHallManagementScreen({ navigation }) {
                             <Text style={styles.showtimeBtnSub2} numberOfLines={1}>
                               {date ? `${date} • ${st.endTime}` : `${st.endTime}`}
                             </Text>
-                          </TouchableOpacity>
+                          </View>
                         );
                       })}
                     </View>
@@ -499,13 +505,46 @@ const styles = StyleSheet.create({
   hallCardSelected: {
     borderColor: '#e50914',
   },
-  cardActions: {
+  bannerContainer: {
+    width: '100%',
+    height: 120,
+    borderRadius: 10,
+    marginBottom: 16,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#050510',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+  },
+  bannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  sponsoredBadge: {
     position: 'absolute',
-    top: 12,
-    right: 12,
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  sponsoredText: {
+    color: '#fff',
+    fontSize: 9,
+    fontFamily: 'CinzelBold',
+    letterSpacing: 2,
+  },
+  cardActionsStatic: {
     flexDirection: 'row',
     gap: 8,
-    zIndex: 2,
+    marginBottom: 12,
+  },
+  rightColumn: {
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
   },
   cardActionBtn: {
     width: 34,

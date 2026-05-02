@@ -6,9 +6,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   StatusBar,
-  RefreshControl,
   ScrollView,
   Alert,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -246,6 +246,19 @@ export default function HallListScreen({ navigation, route }) {
                   activeOpacity={0.9}
                   onPress={() => setSelectedHallId(hall._id)}
                 >
+                  {!!hall.bannerUrl && (
+                    <View style={styles.bannerContainer}>
+                      <Image
+                        source={{ uri: hall.bannerUrl }}
+                        style={styles.bannerImage}
+                        resizeMode="cover"
+                      />
+                      <View style={styles.sponsoredBadge}>
+                        <Text style={styles.sponsoredText}>SPONSORED</Text>
+                      </View>
+                    </View>
+                  )}
+
                   <View style={styles.hallTopRow}>
                     <View style={{ flex: 1 }}>
                       <View style={styles.hallTitleRow}>
@@ -478,6 +491,38 @@ const styles = StyleSheet.create({
   },
   hallCardSelected: {
     borderColor: '#e50914',
+  },
+  bannerContainer: {
+    width: '100%',
+    height: 120,
+    borderRadius: 10,
+    marginBottom: 16,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#050510',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+  },
+  bannerImage: {
+    width: '100%',
+    height: '100%',
+  },
+  sponsoredBadge: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  sponsoredText: {
+    color: '#fff',
+    fontSize: 9,
+    fontFamily: 'CinzelBold',
+    letterSpacing: 2,
   },
   cardActions: {
     position: 'absolute',
