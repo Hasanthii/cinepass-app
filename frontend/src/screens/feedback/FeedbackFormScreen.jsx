@@ -24,11 +24,7 @@ const FEEDBACK_TYPES = [
 ];
 
 export default function FeedbackFormScreen({ navigation, route }) {
-  const { movieId, existingFeedback } = route.params || {};
-
-  const [movies, setMovies] = useState([]);
-  const [selectedMovie, setSelectedMovie] = useState(null);
-  const [showMovieModal, setShowMovieModal] = useState(false);
+  const { existingFeedback } = route.params || {};
 
   const [rating, setRating] = useState(0);
   const [feedbackType, setFeedbackType] = useState('general');
@@ -38,39 +34,13 @@ export default function FeedbackFormScreen({ navigation, route }) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    fetchMovies();
     if (existingFeedback) {
       setRating(existingFeedback.rating);
       setFeedbackType(existingFeedback.feedbackType);
       setReview(existingFeedback.review);
       setIsAnonymous(existingFeedback.isAnonymous);
-      if (existingFeedback.movie) {
-        setSelectedMovie(existingFeedback.movie);
-      }
-    } else if (movieId) {
-      // Pre-select movie if navigating from movie details
-      fetchMovieById(movieId);
     }
   }, []);
-
-  const fetchMovies = async () => {
-    try {
-      const res = await API.get('/movies');
-      setMovies(res.data.movies || res.data);
-    } catch (error) {
-      console.log('Error fetching movies', error);
-    }
-  };
-
-  const fetchMovieById = async (id) => {
-    try {
-      const res = await API.get(`/movies/${id}`);
-      setSelectedMovie(res.data);
-      setFeedbackType('movie');
-    } catch (error) {
-      console.log('Error fetching movie', error);
-    }
-  };
 
   const handleSubmit = async () => {
     if (rating === 0) {
@@ -85,7 +55,7 @@ export default function FeedbackFormScreen({ navigation, route }) {
     setLoading(true);
     try {
       const payload = {
-        movie: selectedMovie ? selectedMovie._id : null,
+        movie: null,
         feedbackType,
         rating,
         title: '',
@@ -132,51 +102,6 @@ export default function FeedbackFormScreen({ navigation, route }) {
     return <View style={styles.starsRow}>{stars}</View>;
   };
 
-  const MovieSelectModal = () => (
-    <Modal visible={showMovieModal} animationType="slide" transparent={true}>
-      <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Select Movie</Text>
-            <TouchableOpacity onPress={() => setShowMovieModal(false)}>
-              <Ionicons name="close" size={24} color="#fff" />
-            </TouchableOpacity>
-          </View>
-          <TouchableOpacity
-            style={styles.movieOption}
-            onPress={() => {
-              setSelectedMovie(null);
-              setFeedbackType('general');
-              setShowMovieModal(false);
-            }}
-          >
-            <Text style={[styles.movieOptionText, !selectedMovie && { color: '#e50914' }]}>
-              General Feedback (No Movie)
-            </Text>
-          </TouchableOpacity>
-          <FlatList
-            data={movies}
-            keyExtractor={item => item._id}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                style={styles.movieOption}
-                onPress={() => {
-                  setSelectedMovie(item);
-                  setFeedbackType('movie');
-                  setShowMovieModal(false);
-                }}
-              >
-                <Text style={[styles.movieOptionText, selectedMovie?._id === item._id && { color: '#e50914' }]}>
-                  {item.title}
-                </Text>
-                <Text style={styles.movieOptionSub}>{item.genre}</Text>
-              </TouchableOpacity>
-            )}
-          />
-        </View>
-      </View>
-    </Modal>
-  );
 
   return (
     <View style={styles.container}>
@@ -192,14 +117,6 @@ export default function FeedbackFormScreen({ navigation, route }) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Movie Selector */}
-        <Text style={styles.label}>Movie (Optional)</Text>
-        <TouchableOpacity style={styles.dropdownCard} onPress={() => setShowMovieModal(true)}>
-          <Text style={styles.dropdownText}>
-            {selectedMovie ? selectedMovie.title : 'General Feedback'}
-          </Text>
-          <Ionicons name="chevron-down" size={20} color="#a0a0a0" />
-        </TouchableOpacity>
 
         {/* Rating */}
         <Text style={[styles.label, { marginTop: 20, marginBottom: 12 }]}>Your Rating</Text>
@@ -262,7 +179,6 @@ export default function FeedbackFormScreen({ navigation, route }) {
         </TouchableOpacity>
       </ScrollView>
 
-      <MovieSelectModal />
     </View>
   );
 }
@@ -306,22 +222,7 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginBottom: 8,
   },
-  dropdownCard: {
-    backgroundColor: '#1a1a2e',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  dropdownText: {
-    fontFamily: 'CinzelRegular',
-    fontSize: 14,
-    color: '#fff',
-  },
+
   starsRow: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -393,43 +294,5 @@ const styles = StyleSheet.create({
     color: '#fff',
     letterSpacing: 3,
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: '#1a1a2e',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    maxHeight: '70%',
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  modalTitle: {
-    fontFamily: 'CinzelBold',
-    fontSize: 18,
-    color: '#fff',
-  },
-  movieOption: {
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.05)',
-  },
-  movieOptionText: {
-    fontFamily: 'CinzelRegular',
-    fontSize: 15,
-    color: '#fff',
-    marginBottom: 4,
-  },
-  movieOptionSub: {
-    fontFamily: 'CinzelRegular',
-    fontSize: 12,
-    color: '#a0a0a0',
-  }
+
 });
