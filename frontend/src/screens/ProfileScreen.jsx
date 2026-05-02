@@ -11,7 +11,10 @@ export default function ProfileScreen({ navigation }) {
 
     const loadUserData = async () => {
         try {
-            const stored = await AsyncStorage.getItem('userData');
+            let stored = await AsyncStorage.getItem('user');
+            if (!stored) {
+                stored = await AsyncStorage.getItem('userData');
+            }
             if (stored) {
                 setUserData(JSON.parse(stored));
             }
@@ -119,7 +122,7 @@ export default function ProfileScreen({ navigation }) {
                         iconColor="#e50914"
                         title="Hall Management"
                         subtitle="Manage halls and showtimes"
-                        onPress={() => navigation.navigate('HallList')}
+                        onPress={() => navigation.navigate('AdminHallManagement')}
                     />
                 )}
 
