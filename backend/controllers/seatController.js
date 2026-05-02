@@ -26,6 +26,7 @@ const groupSeatsByRow = (seats) => {
       seatNumber: seat.seatNumber,
       seatCode: seat.seatCode,
       price: seat.price,
+      bookedBy: seat.bookedBy,
     });
   }
   const rows = Array.from(map.entries())
@@ -114,6 +115,44 @@ exports.generateSeats = async (req, res) => {
   }
 };
 
+// POST /api/seats/custom
+exports.createCustomSeat = async (req, res) => {
+  try {
+    const { showtimeId, hallId, row, seatNumber, price, status = 'available' } = req.body;
+
+    if (!showtimeId || !hallId || !row || !seatNumber) {
+      return res.status(400).json({ success: false, message: 'Missing required fields' });
+    }
+
+    // Check if it already exists
+    const existing = await Seat.findOne({ showtime: showtimeId, row, seatNumber });
+    if (existing) {
+      return res.status(400).json({ success: false, message: `Seat ${row}${seatNumber} already exists for this showtime` });
+    }
+
+    const seatPrice = price !== undefined ? price : 0;
+    
+    const seat = new Seat({
+      showtime: showtimeId,
+      hall: hallId,
+      row,
+      seatNumber,
+      price: seatPrice,
+      status,
+    });
+    
+    await seat.save();
+
+    return res.status(201).json({
+      success: true,
+      message: `Custom seat ${row}${seatNumber} created`,
+      data: seat,
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // GET /api/seats/showtime/:showtimeId
 exports.getSeatsByShowtime = async (req, res) => {
   try {
@@ -123,7 +162,8 @@ exports.getSeatsByShowtime = async (req, res) => {
     }
 
     const seats = await Seat.find({ showtime: showtimeId })
-      .select('status row seatNumber seatCode price')
+      .select('status row seatNumber seatCode price bookedBy')
+      .populate('bookedBy', 'name email')
       .sort({ row: 1, seatNumber: 1 });
 
     if (seats.length === 0) {
@@ -166,26 +206,36 @@ exports.getSeatById = async (req, res) => {
   }
 };
 
-// PUT /api/seats/:id/status
-exports.updateSeatStatus = async (req, res) => {
+// PUT /api/seats/:id
+exports.updateSeat = async (req, res) => {
   try {
     const { id } = req.params;
-    const { status, userId } = req.body;
+    const { status, price, userId } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({ success: false, message: 'Invalid seat id' });
     }
-    if (!status || !['available', 'selected', 'booked'].includes(status)) {
-      return res.status(400).json({ success: false, message: 'Invalid status' });
-    }
 
-    const update = { status };
-    if (status === 'booked') {
-      if (userId && mongoose.Types.ObjectId.isValid(userId)) update.bookedBy = userId;
-      update.bookedAt = new Date();
-    } else {
-      update.bookedBy = null;
-      update.bookedAt = null;
+    const update = {};
+    if (status) {
+      if (!['available', 'selected', 'booked', 'blocked'].includes(status)) {
+        return res.status(400).json({ success: false, message: 'Invalid status' });
+      }
+      update.status = status;
+      if (status === 'booked') {
+        if (userId && mongoose.Types.ObjectId.isValid(userId)) update.bookedBy = userId;
+        update.bookedAt = new Date();
+      } else {
+        update.bookedBy = null;
+        update.bookedAt = null;
+      }
+    }
+    
+    if (price !== undefined) {
+      if (typeof price !== 'number' || price < 0) {
+        return res.status(400).json({ success: false, message: 'Invalid price' });
+      }
+      update.price = price;
     }
 
     const seat = await Seat.findByIdAndUpdate(id, update, { new: true, runValidators: true });
@@ -321,11 +371,41 @@ exports.deleteSeatsByShowtime = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid showtimeId' });
     }
 
+    const bookedSeats = await Seat.findOne({ showtime: showtimeId, status: 'booked' });
+    if (bookedSeats) {
+      return res.status(400).json({ success: false, message: 'Cannot delete seats. Some seats are already booked.' });
+    }
+
     const result = await Seat.deleteMany({ showtime: showtimeId });
     return res.status(200).json({
       success: true,
       message: 'Seats deleted successfully',
       data: { deletedCount: result.deletedCount },
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// DELETE /api/seats/:id
+exports.deleteSeat = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid seat id' });
+    }
+    const seat = await Seat.findById(id);
+    if (!seat) {
+      return res.status(404).json({ success: false, message: 'Seat not found' });
+    }
+    if (seat.status === 'booked') {
+      return res.status(400).json({ success: false, message: 'Cannot delete a booked seat. Booking history must be maintained.' });
+    }
+
+    await Seat.findByIdAndDelete(id);
+    return res.status(200).json({
+      success: true,
+      message: 'Seat deleted successfully',
     });
   } catch (err) {
     return res.status(500).json({ success: false, message: err.message });
