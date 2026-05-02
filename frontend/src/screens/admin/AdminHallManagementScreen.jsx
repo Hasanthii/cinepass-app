@@ -231,23 +231,6 @@ export default function AdminHallManagementScreen({ navigation }) {
                   activeOpacity={0.9}
                   onPress={() => setSelectedHallId(hall._id)}
                 >
-                  <View style={styles.cardActions}>
-                    <TouchableOpacity
-                      onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
-                      style={styles.cardActionBtn}
-                      activeOpacity={0.85}
-                    >
-                      <Ionicons name="create-outline" size={16} color="#fff" />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => confirmDeleteHall(hall)}
-                      style={[styles.cardActionBtn, styles.cardActionBtnDanger]}
-                      activeOpacity={0.85}
-                    >
-                      <Ionicons name="trash-outline" size={16} color="#fff" />
-                    </TouchableOpacity>
-                  </View>
-
                   <View style={styles.hallTopRow}>
                     <View style={{ flex: 1 }}>
                       <View style={styles.hallTitleRow}>
@@ -268,9 +251,28 @@ export default function AdminHallManagementScreen({ navigation }) {
                       </Text>
                     </View>
 
-                    <View style={styles.priceBox}>
-                      <Text style={styles.priceLabel}>PER SEAT</Text>
-                      <Text style={styles.priceText}>${hall.pricePerSeat}</Text>
+                    <View style={styles.rightColumn}>
+                      <View style={styles.cardActionsStatic}>
+                        <TouchableOpacity
+                          onPress={() => navigation.navigate('EditHall', { hallId: hall._id })}
+                          style={styles.cardActionBtn}
+                          activeOpacity={0.85}
+                        >
+                          <Ionicons name="create-outline" size={16} color="#fff" />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => confirmDeleteHall(hall)}
+                          style={[styles.cardActionBtn, styles.cardActionBtnDanger]}
+                          activeOpacity={0.85}
+                        >
+                          <Ionicons name="trash-outline" size={16} color="#fff" />
+                        </TouchableOpacity>
+                      </View>
+
+                      <View style={styles.priceBox}>
+                        <Text style={styles.priceLabel}>PER SEAT</Text>
+                        <Text style={styles.priceText}>${hall.pricePerSeat}</Text>
+                      </View>
                     </View>
                   </View>
 
@@ -330,18 +332,9 @@ export default function AdminHallManagementScreen({ navigation }) {
                         const movieTitle = st.movie?.title || 'Movie';
                         const date = formatDateShort(st.date);
                         return (
-                          <TouchableOpacity
+                          <View
                             key={st._id}
                             style={styles.showtimeBtn}
-                            onPress={() => {
-                              navigation.navigate('SeatSelection', {
-                                showtimeId: st._id,
-                                hallName: hall.name,
-                                showtime: st.startTime,
-                                pricePerSeat: hall.pricePerSeat,
-                              });
-                            }}
-                            activeOpacity={0.85}
                           >
                             <TouchableOpacity
                               style={styles.showtimeDeleteIcon}
@@ -359,7 +352,7 @@ export default function AdminHallManagementScreen({ navigation }) {
                             <Text style={styles.showtimeBtnSub2} numberOfLines={1}>
                               {date ? `${date} • ${st.endTime}` : `${st.endTime}`}
                             </Text>
-                          </TouchableOpacity>
+                          </View>
                         );
                       })}
                     </View>
@@ -499,13 +492,14 @@ const styles = StyleSheet.create({
   hallCardSelected: {
     borderColor: '#e50914',
   },
-  cardActions: {
-    position: 'absolute',
-    top: 12,
-    right: 12,
+  cardActionsStatic: {
     flexDirection: 'row',
     gap: 8,
-    zIndex: 2,
+    marginBottom: 12,
+  },
+  rightColumn: {
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
   },
   cardActionBtn: {
     width: 34,
