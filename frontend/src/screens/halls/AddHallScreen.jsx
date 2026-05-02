@@ -24,6 +24,7 @@ export default function AddHallScreen({ navigation }) {
     sound: '',
     features: '',
     amenities: '',
+    bannerUrl: '',
   });
 
   const types = ['IMAX', 'Premium', 'Standard'];
@@ -49,6 +50,7 @@ export default function AddHallScreen({ navigation }) {
         sound: form.sound,
         features: form.features ? form.features.split(',').map(s => s.trim()).filter(Boolean) : [],
         amenities: form.amenities ? form.amenities.split(',').map(s => s.trim()).filter(Boolean) : [],
+        bannerUrl: form.bannerUrl,
       };
 
       const response = await API.post('/halls', payload);
@@ -157,6 +159,15 @@ export default function AddHallScreen({ navigation }) {
           placeholderTextColor="#a0a0a0"
           value={form.amenities}
           onChangeText={v => updateForm('amenities', v)}
+        />
+
+        <Text style={styles.label}>Sponsored Banner URL</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="e.g. https://example.com/banner.jpg"
+          placeholderTextColor="#a0a0a0"
+          value={form.bannerUrl}
+          onChangeText={v => updateForm('bannerUrl', v)}
         />
 
         <TouchableOpacity
