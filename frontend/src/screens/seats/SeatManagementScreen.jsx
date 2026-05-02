@@ -9,6 +9,8 @@ import {
   Alert,
   SafeAreaView,
   ScrollView,
+  Modal,
+  TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -42,6 +44,9 @@ export default function SeatManagementScreen({ navigation, route }) {
   const [seats, setSeats] = useState([]);
   const [showtimeInfo, setShowtimeInfo] = useState(null);
   const [working, setWorking] = useState(false);
+  const [rowPriceModalVisible, setRowPriceModalVisible] = useState(false);
+  const [editingRow, setEditingRow] = useState(null);
+  const [editingPrice, setEditingPrice] = useState('');
 
   const fetchAll = async () => {
     if (!showtimeId) return;
@@ -99,6 +104,98 @@ export default function SeatManagementScreen({ navigation, route }) {
     } finally {
       setWorking(false);
     }
+  };
+
+  const handleSeatPress = (seat) => {
+    Alert.alert(
+      'Seat Status',
+      `Manage status for ${seat.seatCode || seat.seatNumber}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: seat.status === 'available' ? 'Mark Booked' : 'Mark Available', 
+          onPress: async () => {
+            try {
+              setWorking(true);
+              const res = await API.put(`/seats/${seat._id}/status`, { 
+                status: seat.status === 'available' ? 'booked' : 'available' 
+              });
+              if (res.data?.success) {
+                await fetchAll();
+              } else {
+                Alert.alert('Error', res.data?.message || 'Failed to update seat status');
+              }
+            } catch (err) {
+              Alert.alert('Error', err.response?.data?.message || 'Failed to update seat status');
+            } finally {
+              setWorking(false);
+            }
+          }
+        }
+      ]
+    );
+  };
+
+  const handleRowPress = (rowLabel) => {
+    setEditingRow(rowLabel);
+    setEditingPrice('');
+    setRowPriceModalVisible(true);
+  };
+
+  const updateRowPrice = async () => {
+    if (!editingRow || !editingPrice) {
+      Alert.alert('Error', 'Please enter a valid price');
+      return;
+    }
+    const price = Number(editingPrice);
+    if (isNaN(price) || price < 0) {
+      Alert.alert('Error', 'Price must be a valid positive number');
+      return;
+    }
+    try {
+      setWorking(true);
+      const res = await API.put(`/seats/showtime/${showtimeId}/row-price`, {
+        row: editingRow,
+        price,
+      });
+      if (res.data?.success) {
+        Alert.alert('Success', res.data?.message || 'Price updated');
+        setRowPriceModalVisible(false);
+        await fetchAll();
+      } else {
+        Alert.alert('Error', res.data?.message || 'Failed to update row price');
+      }
+    } catch (err) {
+      Alert.alert('Error', err.response?.data?.message || 'Failed to update row price');
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const deleteAllSeats = async () => {
+    Alert.alert('Delete All Seats', 'Are you sure you want to delete all seats for this showtime?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            setWorking(true);
+            const res = await API.delete(`/seats/showtime/${showtimeId}`);
+            if (res.data?.success) {
+              Alert.alert('Success', res.data?.message || 'Seats deleted');
+              await fetchAll();
+            } else {
+              Alert.alert('Error', res.data?.message || 'Failed to delete seats');
+            }
+          } catch (err) {
+            Alert.alert('Error', err.response?.data?.message || 'Failed to delete seats');
+          } finally {
+            setWorking(false);
+          }
+        },
+      },
+    ]);
   };
 
   const resetAllSeats = async () => {
@@ -201,7 +298,13 @@ export default function SeatManagementScreen({ navigation, route }) {
           </View>
         ) : (
           <View style={styles.gridCard}>
-            <SeatGrid seats={seats} onSeatPress={null} selectedSeats={[]} />
+            <SeatGrid 
+              seats={seats} 
+              onSeatPress={handleSeatPress} 
+              onRowPress={handleRowPress}
+              selectedSeats={[]} 
+              isAdmin={true} 
+            />
           </View>
         )}
 
@@ -214,7 +317,61 @@ export default function SeatManagementScreen({ navigation, route }) {
           <Ionicons name="refresh-outline" size={18} color="#fff" />
           <Text style={styles.resetBtnText}>RESET ALL SEATS</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          activeOpacity={0.9}
+          disabled={!hasSeats || working}
+          onPress={deleteAllSeats}
+          style={[
+            styles.resetBtn, 
+            { 
+              marginTop: 10, 
+              backgroundColor: 'transparent', 
+              borderWidth: 1, 
+              borderColor: COLORS.booked, 
+              opacity: !hasSeats || working ? 0.6 : 1 
+            }
+          ]}
+        >
+          <Ionicons name="trash-outline" size={18} color={COLORS.booked} />
+          <Text style={[styles.resetBtnText, { color: COLORS.booked }]}>DELETE ALL SEATS</Text>
+        </TouchableOpacity>
       </ScrollView>
+
+      <Modal
+        visible={rowPriceModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setRowPriceModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Update Price for Row {editingRow}</Text>
+            <TextInput
+              style={styles.priceInput}
+              keyboardType="numeric"
+              placeholder="Enter new price (e.g. 30)"
+              placeholderTextColor={COLORS.muted}
+              value={editingPrice}
+              onChangeText={setEditingPrice}
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.modalBtn, { backgroundColor: COLORS.disabled }]}
+                onPress={() => setRowPriceModalVisible(false)}
+              >
+                <Text style={styles.modalBtnText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalBtn, { backgroundColor: COLORS.primary }]}
+                onPress={updateRowPrice}
+              >
+                <Text style={styles.modalBtnText}>Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -404,6 +561,56 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
     lineHeight: 18,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  modalContent: {
+    width: '100%',
+    backgroundColor: COLORS.card,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: 20,
+  },
+  modalTitle: {
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 16,
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  priceInput: {
+    backgroundColor: 'rgba(26, 26, 46, 0.8)',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 8,
+    padding: 12,
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 16,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  modalBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  modalBtnText: {
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 14,
   },
 });
 
