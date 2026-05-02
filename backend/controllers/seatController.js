@@ -95,6 +95,7 @@ exports.generateSeats = async (req, res) => {
           hall: hallId,
           row: rowLabel,
           seatNumber: c,
+          seatCode: `${rowLabel}${c}`,
           status: 'available',
           price,
         });
