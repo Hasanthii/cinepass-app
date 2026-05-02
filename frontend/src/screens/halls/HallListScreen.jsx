@@ -64,7 +64,8 @@ export default function HallListScreen({ navigation, route }) {
       const userDataStr = await AsyncStorage.getItem('userData');
       if (userDataStr) {
         const userData = JSON.parse(userDataStr);
-        setIsAdmin(userData.role === 'admin');
+        const role = userData?.role?.toString().toLowerCase().trim();
+        setIsAdmin(role === 'admin' || userData?.isAdmin === true);
       }
     } catch (err) {
       console.log('Error reading role', err);
