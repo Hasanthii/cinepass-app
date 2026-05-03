@@ -9,8 +9,12 @@ import {
   Alert,
   ActivityIndicator,
   StatusBar,
+  KeyboardAvoidingView,
+  Platform,
+  Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import API from '../../services/api';
 
 export default function AddHallScreen({ navigation }) {
@@ -31,6 +35,20 @@ export default function AddHallScreen({ navigation }) {
 
   const updateForm = (field, value) => {
     setForm(prev => ({ ...prev, [field]: value }));
+  };
+
+  const pickImage = async () => {
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [16, 9],
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled && result.assets[0].base64) {
+      updateForm('bannerUrl', `data:image/jpeg;base64,${result.assets[0].base64}`);
+    }
   };
 
   const handleSubmit = async () => {
@@ -80,8 +98,12 @@ export default function AddHallScreen({ navigation }) {
         <View style={{ width: 40 }} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.label}>Hall Name *</Text>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+      >
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+          <Text style={styles.label}>Hall Name *</Text>
         <TextInput
           style={styles.input}
           placeholder="e.g. IMAX Hall 1"
@@ -161,14 +183,24 @@ export default function AddHallScreen({ navigation }) {
           onChangeText={v => updateForm('amenities', v)}
         />
 
-        <Text style={styles.label}>Sponsored Banner URL</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="e.g. https://example.com/banner.jpg"
-          placeholderTextColor="#a0a0a0"
-          value={form.bannerUrl}
-          onChangeText={v => updateForm('bannerUrl', v)}
-        />
+        <Text style={styles.label}>Sponsored Banner Image</Text>
+        {form.bannerUrl ? (
+          <View style={styles.imagePreviewContainer}>
+            <Image source={{ uri: form.bannerUrl }} style={styles.imagePreview} resizeMode="cover" />
+            <TouchableOpacity style={styles.changeImageBtn} onPress={pickImage} activeOpacity={0.8}>
+              <Ionicons name="camera-outline" size={18} color="#fff" />
+              <Text style={styles.changeImageText}>Change Image</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.removeImageBtn} onPress={() => updateForm('bannerUrl', '')} activeOpacity={0.8}>
+              <Ionicons name="trash-outline" size={18} color="#ff4444" />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity style={styles.uploadBtn} onPress={pickImage} activeOpacity={0.8}>
+            <Ionicons name="image-outline" size={32} color="#a0a0a0" />
+            <Text style={styles.uploadBtnText}>Upload Banner Image</Text>
+          </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           style={styles.submitBtn}
@@ -182,6 +214,7 @@ export default function AddHallScreen({ navigation }) {
           )}
         </TouchableOpacity>
       </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -272,5 +305,63 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'CinzelBold',
     letterSpacing: 3,
+  },
+  uploadBtn: {
+    backgroundColor: '#1a1a2e',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#2a2a3e',
+    borderStyle: 'dashed',
+    height: 120,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+  },
+  uploadBtnText: {
+    color: '#a0a0a0',
+    fontFamily: 'CinzelRegular',
+    fontSize: 12,
+  },
+  imagePreviewContainer: {
+    width: '100%',
+    height: 120,
+    borderRadius: 12,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#111',
+    borderWidth: 1,
+    borderColor: '#2a2a3e',
+  },
+  imagePreview: {
+    width: '100%',
+    height: '100%',
+  },
+  changeImageBtn: {
+    position: 'absolute',
+    bottom: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    gap: 6,
+  },
+  changeImageText: {
+    color: '#fff',
+    fontSize: 10,
+    fontFamily: 'CinzelBold',
+  },
+  removeImageBtn: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.7)',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
