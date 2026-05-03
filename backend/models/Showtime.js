@@ -25,6 +25,17 @@ const showtimeSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
+  timezone: {
+    type: String,
+    default: 'UTC',
+    trim: true,
+  },
+  startsAtUTC: {
+    type: Date,
+  },
+  endsAtUTC: {
+    type: Date,
+  },
   availableSeats: {
     type: Number,
   },
@@ -43,5 +54,7 @@ const showtimeSchema = new mongoose.Schema({
     default: true,
   },
 }, { timestamps: true });
+
+showtimeSchema.index({ hall: 1, startsAtUTC: 1, endsAtUTC: 1, isActive: 1 });
 
 module.exports = mongoose.model('Showtime', showtimeSchema);

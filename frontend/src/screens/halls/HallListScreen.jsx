@@ -41,11 +41,16 @@ function getOccupancy(capacity, availableSeats) {
   return { pct, color, booked };
 }
 
-function formatDateShort(dateValue) {
+function formatDateShort(dateValue, timezone = 'UTC') {
   try {
     const d = new Date(dateValue);
     if (Number.isNaN(d.getTime())) return '';
-    return d.toISOString().slice(0, 10);
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone || 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(d);
   } catch {
     return '';
   }
@@ -153,7 +158,7 @@ export default function HallListScreen({ navigation, route }) {
 
   const confirmDeleteShowtime = (showtime) => {
     const movieTitle = showtime.movie?.title || 'Movie';
-    const date = formatDateShort(showtime.date);
+    const date = formatDateShort(showtime.date, showtime.timezone);
     Alert.alert(
       'Delete Showtime',
       `Delete this showtime?\n\n${movieTitle}\n${date} • ${showtime.startTime} - ${showtime.endTime}`,
@@ -340,7 +345,7 @@ export default function HallListScreen({ navigation, route }) {
                     <View style={styles.showtimeGrid}>
                       {showtimes.slice(0, 4).map((st) => {
                         const movieTitle = st.movie?.title || 'Movie';
-                        const date = formatDateShort(st.date);
+                        const date = formatDateShort(st.date, st.timezone);
                         return (
                           <TouchableOpacity
                             key={st._id}
@@ -353,7 +358,7 @@ export default function HallListScreen({ navigation, route }) {
                                 movieId: st.movie?._id || st.movie,
                                 movieTitle: st.movie?.title || '',
                                 showtime: st.startTime,
-                                showDate: formatDateShort(st.date),
+                                showDate: formatDateShort(st.date, st.timezone),
                                 pricePerSeat: hall.pricePerSeat,
                               });
                             }}

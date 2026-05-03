@@ -15,6 +15,23 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import API from '../../services/api';
 
+const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_24H_REGEX = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+const TIME_12H_REGEX = /^(0?[1-9]|1[0-2])(?::([0-5]\d))?\s*([AP]M)$/i;
+
+function normalizeTimeInput(value) {
+  const input = String(value || '').trim();
+  const as24 = input.match(TIME_24H_REGEX);
+  if (as24) return `${as24[1].padStart(2, '0')}:${as24[2]}`;
+  const as12 = input.match(TIME_12H_REGEX);
+  if (!as12) return null;
+  const rawHour = Number(as12[1]);
+  const minute = Number(as12[2] || 0);
+  const period = as12[3].toUpperCase();
+  const hour = period === 'AM' ? (rawHour === 12 ? 0 : rawHour) : (rawHour === 12 ? 12 : rawHour + 12);
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
 function SelectModal({ visible, title, items, getLabel, onSelect, onClose }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -68,6 +85,7 @@ export default function AddShowtimeScreen({ route, navigation }) {
     startTime: '',
     endTime: '',
     price: '',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
   });
 
   const selectedMovie = useMemo(
@@ -112,16 +130,33 @@ export default function AddShowtimeScreen({ route, navigation }) {
       Alert.alert('Error', 'Please fill in all required fields');
       return;
     }
+    if (!DATE_REGEX.test(form.date.trim())) {
+      Alert.alert('Error', 'Date must be in YYYY-MM-DD format');
+      return;
+    }
+
+    const normalizedStart = normalizeTimeInput(form.startTime);
+    const normalizedEnd = normalizeTimeInput(form.endTime);
+    if (!normalizedStart || !normalizedEnd) {
+      Alert.alert('Error', 'Use time format HH:mm or h:mm AM/PM');
+      return;
+    }
+
+    if (normalizedEnd <= normalizedStart) {
+      Alert.alert('Error', 'End time must be later than start time');
+      return;
+    }
 
     try {
       setLoading(true);
       const payload = {
         movie: form.movie,
         hall: form.hall,
-        date: new Date(form.date),
-        startTime: form.startTime,
-        endTime: form.endTime,
+        date: form.date.trim(),
+        startTime: normalizedStart,
+        endTime: normalizedEnd,
         price: parseFloat(form.price),
+        timezone: form.timezone || 'UTC',
       };
 
       const response = await API.post('/showtimes', payload);
