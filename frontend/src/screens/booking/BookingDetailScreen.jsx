@@ -14,6 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import API from '../../services/api';
+import QRCode from 'react-native-qrcode-svg';
 
 const { width } = Dimensions.get('window');
 
@@ -126,7 +127,12 @@ export default function BookingDetailScreen({ navigation, route }) {
           <Text style={styles.bookingNumber}>#{booking.bookingNumber}</Text>
           <View style={styles.qrContainer}>
             <View style={styles.qrBox}>
-              <Ionicons name="qr-code-outline" size={80} color={COLORS.text} />
+              <View style={{ backgroundColor: '#fff', padding: 10, borderRadius: 8, marginBottom: 8 }}>
+                <QRCode
+                  value={booking.bookingNumber || 'CINEPASS'}
+                  size={120}
+                />
+              </View>
               <Text style={styles.qrText}>SCAN AT THEATER</Text>
             </View>
           </View>

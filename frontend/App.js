@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useFonts, Cinzel_400Regular, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import SplashScreen from './src/screens/SplashScreen';
 import LoginScreen from './src/screens/auth/LoginScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
@@ -20,11 +21,13 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import AdminProfileScreen from './src/screens/AdminProfileScreen';
 import AdminMovieManagementScreen from './src/screens/admin/AdminMovieManagementScreen';
 import AdminHallManagementScreen from './src/screens/admin/AdminHallManagementScreen';
+import AdminSeatManagementScreen from './src/screens/admin/AdminSeatManagementScreen';
 import SeatSelectionScreen from './src/screens/seats/SeatSelectionScreen';
 import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
 // Booking & Payment Screens
 import BookingConfirmScreen from './src/screens/booking/BookingConfirmScreen';
+import CheckoutScreen from './src/screens/booking/CheckoutScreen';
 import BookingSuccessScreen from './src/screens/booking/BookingSuccessScreen';
 import MyBookingsScreen from './src/screens/booking/MyBookingsScreen';
 import BookingDetailScreen from './src/screens/booking/BookingDetailScreen';
@@ -150,67 +153,62 @@ export default function App() {
   if (!fontsLoaded) return null;
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Splash"
-        screenOptions={{ headerShown: false }}
-      >
-        <Stack.Screen name="Splash" component={SplashScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Register" component={RegisterScreen} />
-        
-        {/* Main Application Flow */}
-        <Stack.Screen name="MainTabs" component={MainTabNavigator} />
-        
-        {/* Full Screen Modals/Details */}
-        <Stack.Screen name="MovieDetail" component={MovieDetailScreen} />
-        <Stack.Screen name="AddMovie" component={AddMovieScreen} />
-        <Stack.Screen name="EditMovie" component={EditMovieScreen} />
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <Stack.Navigator
+          initialRouteName="Splash"
+          screenOptions={{ headerShown: false }}
+        >
+          <Stack.Screen name="Splash" component={SplashScreen} />
+          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Register" component={RegisterScreen} />
+          
+          {/* Main Application Flow */}
+          <Stack.Screen name="MainTabs" component={MainTabNavigator} />
+          
+          {/* Fallback alias for legacy/deprecated 'MovieList' navigation */}
+          <Stack.Screen name="MovieList" component={MainTabNavigator} />
+          
+          {/* Full Screen Modals/Details */}
+          <Stack.Screen name="MovieDetail" component={MovieDetailScreen} />
+          <Stack.Screen name="AddMovie" component={AddMovieScreen} />
+          <Stack.Screen name="EditMovie" component={EditMovieScreen} />
 
-        {/* Hall & Showtime Management */}
-        <Stack.Screen name="HallList" component={HallListScreen} />
-        <Stack.Screen name="AddHall" component={AddHallScreen} />
-        <Stack.Screen name="EditHall" component={EditHallScreen} />
-        <Stack.Screen name="AddShowtime" component={AddShowtimeScreen} />
+          {/* Hall & Showtime Management */}
+          <Stack.Screen name="HallList" component={HallListScreen} />
+          <Stack.Screen name="AddHall" component={AddHallScreen} />
+          <Stack.Screen name="EditHall" component={EditHallScreen} />
+          <Stack.Screen name="AddShowtime" component={AddShowtimeScreen} />
 
-        {/* Seat Management */}
-        <Stack.Screen name="SeatSelection" component={SeatSelectionScreen} />
-        <Stack.Screen name="SeatManagement" component={SeatManagementScreen} />
+          {/* Seat Management */}
+          <Stack.Screen name="SeatSelection" component={SeatSelectionScreen} />
+          <Stack.Screen name="SeatManagement" component={SeatManagementScreen} />
 
-        {/* Promotions (User) */}
-        <Stack.Screen name="Promotions" component={PromotionsScreen} />
-        <Stack.Screen name="PromotionDetail" component={PromotionDetailScreen} />
-        <Stack.Screen name="ApplyPromo" component={ApplyPromoScreen} />
+          {/* Promotions (User) */}
+          <Stack.Screen name="Promotions" component={PromotionsScreen} />
+          <Stack.Screen name="PromotionDetail" component={PromotionDetailScreen} />
+          <Stack.Screen name="ApplyPromo" component={ApplyPromoScreen} />
 
-        {/* Admin Screens */}
-        <Stack.Screen name="AdminMovieManagement" component={AdminMovieManagementScreen} />
-        <Stack.Screen name="AdminHallManagement" component={AdminHallManagementScreen} />
+          {/* Admin Screens */}
+          <Stack.Screen name="AdminMovieManagement" component={AdminMovieManagementScreen} />
+          <Stack.Screen name="AdminHallManagement" component={HallListScreen} />
 
-        {/* Promotions (Admin) */}
-        <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
-        <Stack.Screen name="AdminAddPromotion" component={AdminAddPromotionScreen} />
-        <Stack.Screen name="AdminEditPromotion" component={AdminEditPromotionScreen} />
+          {/* Promotions (Admin) */}
+          <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
+          <Stack.Screen name="AdminAddPromotion" component={AdminAddPromotionScreen} />
+          <Stack.Screen name="AdminEditPromotion" component={AdminEditPromotionScreen} />
 
-        {/* Feedback (User) */}
-        <Stack.Screen name="FeedbackForm" component={FeedbackFormScreen} />
-        <Stack.Screen name="MyFeedback" component={MyFeedbackScreen} />
-        <Stack.Screen name="FeedbackSuccess" component={FeedbackSuccessScreen} />
+          {/* Booking & Payment */}
+          <Stack.Screen name="BookingConfirm" component={BookingConfirmScreen} />
+          <Stack.Screen name="Checkout" component={CheckoutScreen} />
+          <Stack.Screen name="BookingSuccess" component={BookingSuccessScreen} />
+          <Stack.Screen name="MyBookings" component={MyBookingsScreen} />
+          <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />
+          <Stack.Screen name="AdminBookings" component={AdminBookingsScreen} />
+          <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
 
-        {/* Feedback (Admin) */}
-        <Stack.Screen name="AdminFeedbackDashboard" component={AdminFeedbackDashboard} />
-        <Stack.Screen name="AdminFeedbackList" component={AdminFeedbackListScreen} />
-        <Stack.Screen name="AdminFeedbackDetail" component={AdminFeedbackDetailScreen} />
-        <Stack.Screen name="AdminFeedbackReply" component={AdminFeedbackReplyScreen} />
-
-        {/* Booking & Payment */}
-        <Stack.Screen name="BookingConfirm" component={BookingConfirmScreen} />
-        <Stack.Screen name="BookingSuccess" component={BookingSuccessScreen} />
-        <Stack.Screen name="MyBookings" component={MyBookingsScreen} />
-        <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />
-        <Stack.Screen name="AdminBookings" component={AdminBookingsScreen} />
-        <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
-
-      </Stack.Navigator>
-    </NavigationContainer>
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }

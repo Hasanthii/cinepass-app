@@ -41,7 +41,7 @@ const MODULES = [
     icon: 'grid-outline',
     iconColor: '#4ade80',
     iconBg: 'rgba(74,222,128,0.15)',
-    route: 'SeatManagement', // Stack screen name
+    route: 'AdminSeatManagement', // Stack screen name
   },
   {
     id: 'promotions',

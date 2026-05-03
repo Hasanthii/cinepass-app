@@ -38,24 +38,50 @@ export default function SeatSelectionScreen({ navigation, route }) {
   const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
 
-  const fetchSeats = async () => {
+  const [tooltipMessage, setTooltipMessage] = useState(null);
+
+  const fetchSeats = async (showLoader = true) => {
     if (!showtimeId) return;
     try {
-      setLoading(true);
+      if (showLoader) setLoading(true);
       const res = await API.get(`/seats/showtime/${showtimeId}`);
       const data = res.data?.success ? res.data.data : [];
       setSeats(Array.isArray(data) ? data : []);
-      setSelectedSeats([]);
+      // Instead of resetting selectedSeats on polling, just update the available seats
+      // Filter out any selected seats that are now booked
+      if (showLoader) setSelectedSeats([]);
+      else {
+        setSelectedSeats((prev) => {
+          const allSeats = flattenGroupedSeats(data);
+          return prev.filter(sel => {
+            const upToDateSeat = allSeats.find(s => String(s._id) === String(sel._id));
+            return upToDateSeat && upToDateSeat.status !== 'booked';
+          });
+        });
+      }
     } catch (err) {
-      Alert.alert('Error', err.response?.data?.message || 'Failed to load seats');
+      if (showLoader) Alert.alert('Error', err.response?.data?.message || 'Failed to load seats');
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
+  };
+
+  // Helper function to flatten grouped seats
+  const flattenGroupedSeats = (grouped) => {
+    const out = [];
+    (Array.isArray(grouped) ? grouped : []).forEach((row) => {
+      (Array.isArray(row?.seats) ? row.seats : []).forEach((seat) => out.push(seat));
+    });
+    return out;
   };
 
   useFocusEffect(
     useCallback(() => {
-      fetchSeats();
+      fetchSeats(true);
+      const interval = setInterval(() => {
+        fetchSeats(false);
+      }, 5000); // Poll every 5 seconds
+      return () => clearInterval(interval);
     }, [showtimeId])
   );
 
@@ -70,9 +96,23 @@ export default function SeatSelectionScreen({ navigation, route }) {
 
   const onSeatPress = (seat) => {
     if (!seat || seat.status === 'booked') return;
+
     setSelectedSeats((prev) => {
       const exists = prev.some((x) => String(x._id) === String(seat._id));
-      if (exists) return prev.filter((x) => String(x._id) !== String(seat._id));
+      if (exists) {
+        setTooltipMessage(null); // Clear tooltip on deselect
+        return prev.filter((x) => String(x._id) !== String(seat._id));
+      }
+      
+      if (prev.length >= 8) {
+        Alert.alert('Maximum Limit', 'You can select up to 8 seats per booking.');
+        return prev;
+      }
+      
+      // Show tooltip message temporarily
+      setTooltipMessage(`${seat.seatCode || seat.seatNumber} selected - $${seat.price || pricePerSeat || 0}`);
+      setTimeout(() => setTooltipMessage(null), 3000); // Hide after 3 seconds
+
       return [...prev, seat];
     });
   };
@@ -152,6 +192,11 @@ export default function SeatSelectionScreen({ navigation, route }) {
               <LegendItem color={COLORS.booked} label="Booked" />
             </View>
           </>
+        )}
+        {tooltipMessage && (
+          <View style={styles.tooltipContainer}>
+            <Text style={styles.tooltipText}>{tooltipMessage}</Text>
+          </View>
         )}
       </ScrollView>
 
@@ -356,6 +401,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
     lineHeight: 18,
+  },
+  tooltipContainer: {
+    position: 'absolute',
+    bottom: 20,
+    alignSelf: 'center',
+    backgroundColor: 'rgba(229, 9, 20, 0.9)',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+    zIndex: 100,
+  },
+  tooltipText: {
+    color: COLORS.text,
+    fontFamily: 'CinzelBold',
+    fontSize: 12,
   },
 });
 

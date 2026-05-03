@@ -10,6 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import QRCode from 'react-native-qrcode-svg';
 
 const { width } = Dimensions.get('window');
 
@@ -92,7 +93,12 @@ export default function BookingSuccessScreen({ navigation, route }) {
               <Text style={styles.bookingNumber}>#{bookingNumber}</Text>
             </View>
             <View style={styles.qrPlaceholder}>
-              <Text style={styles.qrText}>QR</Text>
+              <QRCode
+                value={bookingNumber || 'CINEPASS'}
+                size={48}
+                color={COLORS.background}
+                backgroundColor={COLORS.text}
+              />
             </View>
           </View>
           
