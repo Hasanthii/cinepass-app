@@ -27,6 +27,7 @@ import SeatManagementScreen from './src/screens/seats/SeatManagementScreen';
 
 // Booking & Payment Screens
 import BookingConfirmScreen from './src/screens/booking/BookingConfirmScreen';
+import CheckoutScreen from './src/screens/booking/CheckoutScreen';
 import BookingSuccessScreen from './src/screens/booking/BookingSuccessScreen';
 import MyBookingsScreen from './src/screens/booking/MyBookingsScreen';
 import BookingDetailScreen from './src/screens/booking/BookingDetailScreen';
@@ -165,6 +166,9 @@ export default function App() {
           {/* Main Application Flow */}
           <Stack.Screen name="MainTabs" component={MainTabNavigator} />
           
+          {/* Fallback alias for legacy/deprecated 'MovieList' navigation */}
+          <Stack.Screen name="MovieList" component={MainTabNavigator} />
+          
           {/* Full Screen Modals/Details */}
           <Stack.Screen name="MovieDetail" component={MovieDetailScreen} />
           <Stack.Screen name="AddMovie" component={AddMovieScreen} />
@@ -196,6 +200,7 @@ export default function App() {
 
           {/* Booking & Payment */}
           <Stack.Screen name="BookingConfirm" component={BookingConfirmScreen} />
+          <Stack.Screen name="Checkout" component={CheckoutScreen} />
           <Stack.Screen name="BookingSuccess" component={BookingSuccessScreen} />
           <Stack.Screen name="MyBookings" component={MyBookingsScreen} />
           <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />

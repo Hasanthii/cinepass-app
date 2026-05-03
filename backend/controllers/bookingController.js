@@ -18,16 +18,21 @@ exports.createBooking = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please select at least one seat.' });
     }
 
-    // Check if seats are already booked
-    const bookedSeats = await Seat.find({
-      _id: { $in: seatIds },
-      status: 'booked',
-    });
+    // Robust Seat Locking: Atomic Update to prevent race conditions
+    const updateResult = await Seat.updateMany(
+      { _id: { $in: seatIds }, status: { $ne: 'booked' } },
+      { $set: { status: 'booked', bookedBy: userId, bookedAt: new Date() } }
+    );
 
-    if (bookedSeats.length > 0) {
+    if (updateResult.modifiedCount !== seatIds.length) {
+      // Rollback: Revert any seats that we managed to book in this partial update
+      await Seat.updateMany(
+        { _id: { $in: seatIds }, bookedBy: userId },
+        { $set: { status: 'available', bookedBy: null, bookedAt: null } }
+      );
       return res.status(400).json({
         success: false,
-        message: `Seat(s) ${bookedSeats.map((s) => s.seatCode).join(', ')} already booked.`,
+        message: 'One or more selected seats were booked by someone else. Please try again.',
       });
     }
 
@@ -56,12 +61,6 @@ exports.createBooking = async (req, res) => {
     });
 
     await booking.save();
-
-    // Update seat status to 'booked'
-    await Seat.updateMany(
-      { _id: { $in: seatIds } },
-      { $set: { status: 'booked', bookedBy: userId, bookedAt: new Date() } }
-    );
 
     // Update showtime bookedSeats count
     await Showtime.findByIdAndUpdate(showtimeId, {
