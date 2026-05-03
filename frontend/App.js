@@ -113,8 +113,6 @@ function MainTabNavigator() {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="pricetag-outline" size={size} color={color} />
           ),
-          tabBarBadge: 3,
-          tabBarBadgeStyle: { backgroundColor: '#e50914' },
         }}
       />
       <Tab.Screen 
