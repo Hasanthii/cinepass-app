@@ -349,7 +349,11 @@ export default function HallListScreen({ navigation, route }) {
                               navigation.navigate('SeatSelection', {
                                 showtimeId: st._id,
                                 hallName: hall.name,
+                                hallId: hall._id,
+                                movieId: st.movie?._id || st.movie,
+                                movieTitle: st.movie?.title || '',
                                 showtime: st.startTime,
+                                showDate: formatDateShort(st.date),
                                 pricePerSeat: hall.pricePerSeat,
                               });
                             }}
