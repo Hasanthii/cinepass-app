@@ -110,7 +110,7 @@ export default function FeedbackFormScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.headerTitle}>{existingFeedback ? 'Edit Feedback' : 'Submit Feedback'}</Text>
           <Text style={styles.headerSubtitle}>Share your experience with us</Text>
         </View>
@@ -177,6 +177,13 @@ export default function FeedbackFormScreen({ navigation, route }) {
             </>
           )}
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.bottomHistoryBtn}
+          onPress={() => navigation.navigate('MyFeedback')}
+        >
+          <Text style={styles.bottomHistoryBtnText}>MY FEEDBACKS</Text>
+        </TouchableOpacity>
       </ScrollView>
 
     </View>
@@ -200,6 +207,21 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     marginRight: 16,
+  },
+  bottomHistoryBtn: {
+    marginTop: 16,
+    padding: 16,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderRadius: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  bottomHistoryBtnText: {
+    fontFamily: 'CinzelBold',
+    fontSize: 14,
+    color: '#a0a0a0',
+    letterSpacing: 2,
   },
   headerTitle: {
     fontFamily: 'CinzelBold',

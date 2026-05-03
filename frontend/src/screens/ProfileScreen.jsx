@@ -115,6 +115,15 @@ export default function ProfileScreen({ navigation }) {
                     onPress={() => navigation.navigate('FeedbackForm')}
                 />
 
+                <ActionItem 
+                    icon="star-half-outline"
+                    iconBg="rgba(236,72,153,0.2)"
+                    iconColor="#ec4899"
+                    title="My Feedbacks"
+                    subtitle="View your past reviews"
+                    onPress={() => navigation.navigate('FeedbackForm')}
+                />
+
                 {userData?.role?.toString().toLowerCase().trim() === 'admin' && (
                     <ActionItem 
                         icon="business-outline"
@@ -169,7 +178,7 @@ const styles = StyleSheet.create({
     },
     content: {
         padding: 20,
-        paddingBottom: 40,
+        paddingBottom: 100,
     },
     userInfoCard: {
         backgroundColor: '#1a0a0a', // dark red tint fallback
