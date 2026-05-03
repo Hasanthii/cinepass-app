@@ -88,13 +88,12 @@ const bookingSchema = new mongoose.Schema(
 );
 
 // Pre-save hook to auto generate bookingNumber if not exists
-bookingSchema.pre('save', async function (next) {
+bookingSchema.pre('save', async function () {
   if (!this.bookingNumber) {
     const timestamp = Date.now().toString();
     const randomDigits = Math.floor(1000 + Math.random() * 9000).toString();
     this.bookingNumber = `CP${timestamp}${randomDigits}`;
   }
-  next();
 });
 
 module.exports = mongoose.model('Booking', bookingSchema);

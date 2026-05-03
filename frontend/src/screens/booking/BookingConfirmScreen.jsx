@@ -38,67 +38,23 @@ export default function BookingConfirmScreen({ navigation, route }) {
     movieId,
   } = route.params;
 
-  const [paymentMethod, setPaymentMethod] = useState('card');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardBrand, setCardBrand] = useState('Visa');
   const [loading, setLoading] = useState(false);
 
-  const handleProceedToPayment = async () => {
-    try {
-      setLoading(true);
-
-      // 1. Create Booking
-      const bookingRes = await API.post('/bookings', {
-        movieId,
-        showtimeId,
-        hallId,
-        seatIds: selectedSeats.map((s) => s._id),
-        pricePerSeat,
-      });
-
-      if (!bookingRes.data.success) {
-        throw new Error(bookingRes.data.message || 'Booking creation failed');
-      }
-
-      const booking = bookingRes.data.data;
-
-      // 2. Process Payment
-      const paymentData = {
-        bookingId: booking._id,
-        paymentMethod,
-        amount: totalAmount,
-      };
-
-      if (paymentMethod === 'card') {
-        if (cardNumber.length < 4) {
-          Alert.alert('Error', 'Please enter at least the last 4 digits of your card.');
-          setLoading(false);
-          return;
-        }
-        paymentData.cardLastFour = cardNumber.slice(-4);
-        paymentData.cardBrand = cardBrand;
-      }
-
-      const paymentRes = await API.post('/payments/process', paymentData);
-
-      if (paymentRes.data.success) {
-        navigation.replace('BookingSuccess', {
-          bookingNumber: booking.bookingNumber,
-          movieTitle,
-          seats: selectedSeats.map((s) => s.seatCode).join(', '),
-          totalAmount,
-          showtime,
-          hallName,
-          paymentMethod,
-        });
-      } else {
-        Alert.alert('Payment Failed', paymentRes.data.message || 'Try again.');
-      }
-    } catch (error) {
-      Alert.alert('Error', error.message || 'Something went wrong');
-    } finally {
-      setLoading(false);
-    }
+  const handleCheckout = () => {
+    navigation.navigate('Checkout', {
+      movieTitle,
+      hallName,
+      showtime,
+      showDate,
+      selectedSeats,
+      pricePerSeat,
+      totalAmount,
+      showtimeId,
+      hallId,
+      movieId,
+      discount,
+      appliedPromo,
+    });
   };
 
   return (
@@ -157,53 +113,7 @@ export default function BookingConfirmScreen({ navigation, route }) {
           </View>
         </View>
 
-        {/* Payment Method Selector */}
-        <Text style={[styles.sectionTitle, { marginLeft: 20, marginBottom: 12 }]}>Payment Method</Text>
-        <View style={styles.paymentSelector}>
-          <PaymentOption 
-            id="card"
-            label="Card"
-            icon="card-outline"
-            selected={paymentMethod === 'card'}
-            onSelect={() => setPaymentMethod('card')}
-          />
-          <PaymentOption 
-            id="cash"
-            label="Cash"
-            icon="cash-outline"
-            selected={paymentMethod === 'cash'}
-            onSelect={() => setPaymentMethod('cash')}
-          />
-          <PaymentOption 
-            id="online"
-            label="Online"
-            icon="phone-portrait-outline"
-            selected={paymentMethod === 'online'}
-            onSelect={() => setPaymentMethod('online')}
-          />
-        </View>
 
-        {/* Card Details Section */}
-        {paymentMethod === 'card' && (
-          <View style={styles.card}>
-            <Text style={styles.inputLabel}>Card Number (Last 4 digits)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g. 4242"
-              placeholderTextColor={COLORS.muted}
-              value={cardNumber}
-              onChangeText={setCardNumber}
-              keyboardType="numeric"
-              maxLength={4}
-            />
-            <Text style={styles.inputLabel}>Card Brand</Text>
-            <View style={styles.brandSelector}>
-              <BrandOption label="Visa" selected={cardBrand === 'Visa'} onSelect={() => setCardBrand('Visa')} />
-              <BrandOption label="Mastercard" selected={cardBrand === 'Mastercard'} onSelect={() => setCardBrand('Mastercard')} />
-              <BrandOption label="Amex" selected={cardBrand === 'Amex'} onSelect={() => setCardBrand('Amex')} />
-            </View>
-          </View>
-        )}
 
         <Text style={styles.termsText}>
           By clicking proceed, you agree to our Terms and Conditions. Bookings once confirmed cannot be cancelled within 2 hours of showtime.
@@ -213,14 +123,9 @@ export default function BookingConfirmScreen({ navigation, route }) {
       <View style={styles.footer}>
         <TouchableOpacity 
           style={styles.proceedBtn} 
-          onPress={handleProceedToPayment}
-          disabled={loading}
+          onPress={handleCheckout}
         >
-          {loading ? (
-            <ActivityIndicator color={COLORS.text} />
-          ) : (
-            <Text style={styles.proceedBtnText}>PROCEED TO PAYMENT</Text>
-          )}
+          <Text style={styles.proceedBtnText}>CHECKOUT</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
