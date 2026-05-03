@@ -164,6 +164,7 @@ export default function App() {
         
         {/* Main Application Flow */}
         <Stack.Screen name="MainTabs" component={MainTabNavigator} />
+        <Stack.Screen name="Home" component={MainTabNavigator} />
         
         {/* Fallback alias for legacy/deprecated 'MovieList' navigation */}
         <Stack.Screen name="MovieList" component={MainTabNavigator} />
@@ -187,6 +188,11 @@ export default function App() {
         <Stack.Screen name="Promotions" component={PromotionsScreen} />
         <Stack.Screen name="PromotionDetail" component={PromotionDetailScreen} />
         <Stack.Screen name="ApplyPromo" component={ApplyPromoScreen} />
+        
+        {/* Feedback (User) */}
+        <Stack.Screen name="FeedbackForm" component={FeedbackFormScreen} />
+        <Stack.Screen name="MyFeedback" component={MyFeedbackScreen} />
+        <Stack.Screen name="FeedbackSuccess" component={FeedbackSuccessScreen} />
 
         {/* Admin Screens */}
         <Stack.Screen name="AdminMovieManagement" component={AdminMovieManagementScreen} />
