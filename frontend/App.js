@@ -190,6 +190,7 @@ export default function App() {
         {/* Admin Screens */}
         <Stack.Screen name="AdminMovieManagement" component={AdminMovieManagementScreen} />
         <Stack.Screen name="AdminHallManagement" component={HallListScreen} />
+        <Stack.Screen name="AdminSeatManagement" component={AdminSeatManagementScreen} />
 
         {/* Promotions (Admin) */}
         <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
