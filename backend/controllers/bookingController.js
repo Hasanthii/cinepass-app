@@ -3,11 +3,12 @@ const Seat = require('../models/Seat');
 const Movie = require('../models/Movie');
 const Showtime = require('../models/Showtime');
 const Hall = require('../models/Hall');
+const Promotion = require('../models/Promotion');
 
 // CREATE: createBooking - POST /api/bookings
 exports.createBooking = async (req, res) => {
   try {
-    const { movieId, showtimeId, hallId, seatIds, pricePerSeat } = req.body;
+    const { movieId, showtimeId, hallId, seatIds, pricePerSeat, discountAmount = 0, appliedPromo = null } = req.body;
     const userId = req.user.id;
 
     if (!seatIds || seatIds.length === 0) {
@@ -36,7 +37,9 @@ exports.createBooking = async (req, res) => {
     const seatDocs = await Seat.find({ _id: { $in: seatIds } });
     const seatCodes = seatDocs.map((s) => s.seatCode);
 
-    const totalAmount = seatIds.length * pricePerSeat;
+    const subtotal = seatIds.length * pricePerSeat;
+    const validDiscount = Math.min(Number(discountAmount) || 0, subtotal);
+    const totalAmount = subtotal - validDiscount;
     const numberOfSeats = seatIds.length;
 
     // Create booking
@@ -50,11 +53,21 @@ exports.createBooking = async (req, res) => {
       totalAmount,
       numberOfSeats,
       pricePerSeat,
+      discountAmount: validDiscount,
+      appliedPromoCode: appliedPromo || null,
       bookingStatus: 'pending',
       paymentStatus: 'pending',
     });
 
     await booking.save();
+
+    // Mark promo as used if applied
+    if (appliedPromo) {
+      await Promotion.findOneAndUpdate(
+        { promoCode: appliedPromo.toUpperCase() },
+        { $inc: { usageCount: 1 }, $addToSet: { usedBy: userId } }
+      );
+    }
 
     // Update showtime bookedSeats count
     await Showtime.findByIdAndUpdate(showtimeId, {
@@ -76,6 +89,7 @@ exports.createBooking = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
 
 // READ: getAllBookings - GET /api/bookings (Admin only)
 exports.getAllBookings = async (req, res) => {

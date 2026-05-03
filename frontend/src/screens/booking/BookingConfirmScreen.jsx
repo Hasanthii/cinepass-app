@@ -5,12 +5,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  SafeAreaView,
   StatusBar,
   TextInput,
   Alert,
   ActivityIndicator,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import API from '../../services/api';
 
@@ -36,6 +36,8 @@ export default function BookingConfirmScreen({ navigation, route }) {
     showtimeId,
     hallId,
     movieId,
+    discount = 0,
+    appliedPromo = null,
   } = route.params;
 
   const [loading, setLoading] = useState(false);

@@ -153,62 +153,60 @@ export default function App() {
   if (!fontsLoaded) return null;
 
   return (
-    <SafeAreaProvider>
-      <NavigationContainer>
-        <Stack.Navigator
-          initialRouteName="Splash"
-          screenOptions={{ headerShown: false }}
-        >
-          <Stack.Screen name="Splash" component={SplashScreen} />
-          <Stack.Screen name="Login" component={LoginScreen} />
-          <Stack.Screen name="Register" component={RegisterScreen} />
-          
-          {/* Main Application Flow */}
-          <Stack.Screen name="MainTabs" component={MainTabNavigator} />
-          
-          {/* Fallback alias for legacy/deprecated 'MovieList' navigation */}
-          <Stack.Screen name="MovieList" component={MainTabNavigator} />
-          
-          {/* Full Screen Modals/Details */}
-          <Stack.Screen name="MovieDetail" component={MovieDetailScreen} />
-          <Stack.Screen name="AddMovie" component={AddMovieScreen} />
-          <Stack.Screen name="EditMovie" component={EditMovieScreen} />
+    <NavigationContainer>
+      <Stack.Navigator
+        initialRouteName="Splash"
+        screenOptions={{ headerShown: false }}
+      >
+        <Stack.Screen name="Splash" component={SplashScreen} />
+        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="Register" component={RegisterScreen} />
+        
+        {/* Main Application Flow */}
+        <Stack.Screen name="MainTabs" component={MainTabNavigator} />
+        
+        {/* Fallback alias for legacy/deprecated 'MovieList' navigation */}
+        <Stack.Screen name="MovieList" component={MainTabNavigator} />
+        
+        {/* Full Screen Modals/Details */}
+        <Stack.Screen name="MovieDetail" component={MovieDetailScreen} />
+        <Stack.Screen name="AddMovie" component={AddMovieScreen} />
+        <Stack.Screen name="EditMovie" component={EditMovieScreen} />
 
-          {/* Hall & Showtime Management */}
-          <Stack.Screen name="HallList" component={HallListScreen} />
-          <Stack.Screen name="AddHall" component={AddHallScreen} />
-          <Stack.Screen name="EditHall" component={EditHallScreen} />
-          <Stack.Screen name="AddShowtime" component={AddShowtimeScreen} />
+        {/* Hall & Showtime Management */}
+        <Stack.Screen name="HallList" component={HallListScreen} />
+        <Stack.Screen name="AddHall" component={AddHallScreen} />
+        <Stack.Screen name="EditHall" component={EditHallScreen} />
+        <Stack.Screen name="AddShowtime" component={AddShowtimeScreen} />
 
-          {/* Seat Management */}
-          <Stack.Screen name="SeatSelection" component={SeatSelectionScreen} />
-          <Stack.Screen name="SeatManagement" component={SeatManagementScreen} />
+        {/* Seat Management */}
+        <Stack.Screen name="SeatSelection" component={SeatSelectionScreen} />
+        <Stack.Screen name="SeatManagement" component={SeatManagementScreen} />
 
-          {/* Promotions (User) */}
-          <Stack.Screen name="Promotions" component={PromotionsScreen} />
-          <Stack.Screen name="PromotionDetail" component={PromotionDetailScreen} />
-          <Stack.Screen name="ApplyPromo" component={ApplyPromoScreen} />
+        {/* Promotions (User) */}
+        <Stack.Screen name="Promotions" component={PromotionsScreen} />
+        <Stack.Screen name="PromotionDetail" component={PromotionDetailScreen} />
+        <Stack.Screen name="ApplyPromo" component={ApplyPromoScreen} />
 
-          {/* Admin Screens */}
-          <Stack.Screen name="AdminMovieManagement" component={AdminMovieManagementScreen} />
-          <Stack.Screen name="AdminHallManagement" component={HallListScreen} />
+        {/* Admin Screens */}
+        <Stack.Screen name="AdminMovieManagement" component={AdminMovieManagementScreen} />
+        <Stack.Screen name="AdminHallManagement" component={HallListScreen} />
 
-          {/* Promotions (Admin) */}
-          <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
-          <Stack.Screen name="AdminAddPromotion" component={AdminAddPromotionScreen} />
-          <Stack.Screen name="AdminEditPromotion" component={AdminEditPromotionScreen} />
+        {/* Promotions (Admin) */}
+        <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
+        <Stack.Screen name="AdminAddPromotion" component={AdminAddPromotionScreen} />
+        <Stack.Screen name="AdminEditPromotion" component={AdminEditPromotionScreen} />
 
-          {/* Booking & Payment */}
-          <Stack.Screen name="BookingConfirm" component={BookingConfirmScreen} />
-          <Stack.Screen name="Checkout" component={CheckoutScreen} />
-          <Stack.Screen name="BookingSuccess" component={BookingSuccessScreen} />
-          <Stack.Screen name="MyBookings" component={MyBookingsScreen} />
-          <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />
-          <Stack.Screen name="AdminBookings" component={AdminBookingsScreen} />
-          <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
+        {/* Booking & Payment */}
+        <Stack.Screen name="BookingConfirm" component={BookingConfirmScreen} />
+        <Stack.Screen name="Checkout" component={CheckoutScreen} />
+        <Stack.Screen name="BookingSuccess" component={BookingSuccessScreen} />
+        <Stack.Screen name="MyBookings" component={MyBookingsScreen} />
+        <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />
+        <Stack.Screen name="AdminBookings" component={AdminBookingsScreen} />
+        <Stack.Screen name="PaymentHistory" component={PaymentHistoryScreen} />
 
-        </Stack.Navigator>
-      </NavigationContainer>
-    </SafeAreaProvider>
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }

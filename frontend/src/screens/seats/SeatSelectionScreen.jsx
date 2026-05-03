@@ -7,9 +7,9 @@ import {
   ActivityIndicator,
   StatusBar,
   Alert,
-  SafeAreaView,
   ScrollView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -31,7 +31,16 @@ const COLORS = {
 };
 
 export default function SeatSelectionScreen({ navigation, route }) {
-  const { showtimeId, hallName, showtime, pricePerSeat } = route.params || {};
+  const {
+    showtimeId,
+    hallName,
+    hallId,
+    movieId,
+    movieTitle = '',
+    showtime,
+    showDate = '',
+    pricePerSeat,
+  } = route.params || {};
 
   const [seats, setSeats] = useState([]);
   const [selectedSeats, setSelectedSeats] = useState([]);
@@ -119,18 +128,23 @@ export default function SeatSelectionScreen({ navigation, route }) {
 
   const confirmBooking = () => {
     if (selectedSeats.length === 0 || !showtimeId) return;
-    
+
+    const computedTotal = selectedSeats.reduce(
+      (sum, s) => sum + (Number(s.price) || Number(pricePerSeat) || 0),
+      0
+    );
+
     navigation.navigate('BookingConfirm', {
-      movieTitle: route.params.movieTitle,
-      hallName: route.params.hallName,
-      showtime: route.params.showtime,
-      showDate: route.params.showDate,
-      selectedSeats: selectedSeats,
-      pricePerSeat: route.params.pricePerSeat,
-      totalAmount: selectedSeats.length * route.params.pricePerSeat,
-      showtimeId: route.params.showtimeId,
-      hallId: route.params.hallId,
-      movieId: route.params.movieId,
+      movieTitle,
+      hallName,
+      hallId,
+      movieId,
+      showtime,
+      showDate,
+      selectedSeats,
+      pricePerSeat,
+      totalAmount: computedTotal,
+      showtimeId,
     });
   };
 
