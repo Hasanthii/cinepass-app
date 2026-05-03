@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -105,37 +106,39 @@ export default function AdminProfileScreen({ navigation }) {
   }, []);
 
   // ── Fetch live stats ──────────────────────────────────────────────────────
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const [moviesRes, hallsRes, feedbackRes] = await Promise.allSettled([
-          API.get('/movies'),
-          API.get('/halls'),
-          API.get('/feedback/stats'),
-        ]);
+  useFocusEffect(
+    useCallback(() => {
+      const fetchStats = async () => {
+        try {
+          const [moviesRes, hallsRes, feedbackRes] = await Promise.allSettled([
+            API.get('/movies'),
+            API.get('/halls'),
+            API.get('/feedback/stats'),
+          ]);
 
-        setStats({
-          movies:
-            moviesRes.status === 'fulfilled'
-              ? (moviesRes.value.data?.movies ?? moviesRes.value.data)?.length ?? 0
-              : 0,
-          halls:
-            hallsRes.status === 'fulfilled'
-              ? (hallsRes.value.data?.halls ?? hallsRes.value.data)?.length ?? 0
-              : 0,
-          feedbackPending:
-            feedbackRes.status === 'fulfilled'
-              ? feedbackRes.value.data?.data?.pending ?? 0
-              : 0,
-        });
-      } catch (e) {
-        console.log('Stats fetch error', e);
-      } finally {
-        setLoadingStats(false);
-      }
-    };
-    fetchStats();
-  }, []);
+          setStats({
+            movies:
+              moviesRes.status === 'fulfilled'
+                ? (moviesRes.value.data?.data ?? moviesRes.value.data?.movies ?? moviesRes.value.data)?.length ?? 0
+                : 0,
+            halls:
+              hallsRes.status === 'fulfilled'
+                ? (hallsRes.value.data?.data ?? hallsRes.value.data?.halls ?? hallsRes.value.data)?.length ?? 0
+                : 0,
+            feedbackPending:
+              feedbackRes.status === 'fulfilled'
+                ? feedbackRes.value.data?.data?.pending ?? 0
+                : 0,
+          });
+        } catch (e) {
+          console.log('Stats fetch error', e);
+        } finally {
+          setLoadingStats(false);
+        }
+      };
+      fetchStats();
+    }, [])
+  );
 
   // ── Entrance animation ────────────────────────────────────────────────────
   useEffect(() => {
