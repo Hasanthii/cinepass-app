@@ -12,6 +12,7 @@ const COLORS = {
   selected: '#FFC107',
   booked: '#e50914',
   blocked: '#607d8b',
+  available: '#4CAF50',
 };
 
 function getSeatColor(status, isSelected) {
