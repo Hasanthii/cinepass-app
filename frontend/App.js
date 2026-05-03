@@ -191,11 +191,18 @@ export default function App() {
         {/* Admin Screens */}
         <Stack.Screen name="AdminMovieManagement" component={AdminMovieManagementScreen} />
         <Stack.Screen name="AdminHallManagement" component={HallListScreen} />
+        <Stack.Screen name="AdminSeatManagement" component={AdminSeatManagementScreen} />
 
         {/* Promotions (Admin) */}
         <Stack.Screen name="AdminPromotionList" component={AdminPromotionListScreen} />
         <Stack.Screen name="AdminAddPromotion" component={AdminAddPromotionScreen} />
         <Stack.Screen name="AdminEditPromotion" component={AdminEditPromotionScreen} />
+
+        {/* Feedback (Admin) */}
+        <Stack.Screen name="AdminFeedbackDashboard" component={AdminFeedbackDashboard} />
+        <Stack.Screen name="AdminFeedbackList" component={AdminFeedbackListScreen} />
+        <Stack.Screen name="AdminFeedbackDetail" component={AdminFeedbackDetailScreen} />
+        <Stack.Screen name="AdminFeedbackReply" component={AdminFeedbackReplyScreen} />
 
         {/* Booking & Payment */}
         <Stack.Screen name="BookingConfirm" component={BookingConfirmScreen} />
