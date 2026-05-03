@@ -3,15 +3,11 @@ const Seat = require('../models/Seat');
 const Movie = require('../models/Movie');
 const Showtime = require('../models/Showtime');
 const Hall = require('../models/Hall');
-const Promotion = require('../models/Promotion');
 
 // CREATE: createBooking - POST /api/bookings
 exports.createBooking = async (req, res) => {
-  console.log('--- Create Booking Request ---');
-  console.log('Body:', JSON.stringify(req.body, null, 2));
-  console.log('User:', req.user?.id);
   try {
-    const { movieId, showtimeId, hallId, seatIds, pricePerSeat, discountAmount = 0, appliedPromo = null } = req.body;
+    const { movieId, showtimeId, hallId, seatIds, pricePerSeat } = req.body;
     const userId = req.user.id;
 
     if (!seatIds || seatIds.length === 0) {
@@ -40,7 +36,7 @@ exports.createBooking = async (req, res) => {
     const seatDocs = await Seat.find({ _id: { $in: seatIds } });
     const seatCodes = seatDocs.map((s) => s.seatCode);
 
-    const totalAmount = (seatIds.length * pricePerSeat) - discountAmount;
+    const totalAmount = seatIds.length * pricePerSeat;
     const numberOfSeats = seatIds.length;
 
     // Create booking
@@ -56,8 +52,6 @@ exports.createBooking = async (req, res) => {
       pricePerSeat,
       bookingStatus: 'pending',
       paymentStatus: 'pending',
-      discountAmount,
-      appliedPromo,
     });
 
     await booking.save();
@@ -66,17 +60,6 @@ exports.createBooking = async (req, res) => {
     await Showtime.findByIdAndUpdate(showtimeId, {
       $inc: { bookedSeats: numberOfSeats },
     });
-    
-    // Update promotion usage if applicable
-    if (appliedPromo) {
-      await Promotion.findOneAndUpdate(
-        { promoCode: appliedPromo.toUpperCase() },
-        { 
-          $inc: { usageCount: 1 },
-          $push: { usedBy: userId }
-        }
-      );
-    }
 
     const populatedBooking = await Booking.findById(booking._id)
       .populate('user', 'name email')
@@ -90,7 +73,6 @@ exports.createBooking = async (req, res) => {
       data: populatedBooking,
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -120,7 +102,6 @@ exports.getAllBookings = async (req, res) => {
       data: bookings,
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -143,7 +124,6 @@ exports.getMyBookings = async (req, res) => {
       data: bookings,
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -172,7 +152,6 @@ exports.getBookingById = async (req, res) => {
       data: booking,
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -196,7 +175,6 @@ exports.getBookingByNumber = async (req, res) => {
       data: booking,
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -236,7 +214,6 @@ exports.updateBookingStatus = async (req, res) => {
       data: booking,
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -267,7 +244,6 @@ exports.updatePaymentStatus = async (req, res) => {
       data: booking,
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -317,7 +293,6 @@ exports.cancelBooking = async (req, res) => {
       data: booking,
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
@@ -354,7 +329,6 @@ exports.deleteBooking = async (req, res) => {
       message: 'Booking deleted successfully',
     });
   } catch (error) {
-    console.error('Booking Controller Error:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

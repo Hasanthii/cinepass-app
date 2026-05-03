@@ -4,11 +4,11 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
+  SafeAreaView,
   StatusBar,
   Animated,
   Dimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 
@@ -118,7 +118,7 @@ export default function BookingSuccessScreen({ navigation, route }) {
         
         <TouchableOpacity 
           style={styles.backToMoviesBtn}
-          onPress={() => navigation.navigate('MainTabs', { screen: 'Home' })}
+          onPress={() => navigation.navigate('MovieList')}
         >
           <Text style={styles.backToMoviesBtnText}>BACK TO MOVIES</Text>
         </TouchableOpacity>

@@ -4,12 +4,12 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
+  ActivityIndicator,
   StatusBar,
   Alert,
-  ActivityIndicator,
+  SafeAreaView,
+  ScrollView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -31,7 +31,7 @@ const COLORS = {
 };
 
 export default function SeatSelectionScreen({ navigation, route }) {
-  const { showtimeId, hallName, showtime, pricePerSeat, movieId, hallId } = route.params || {};
+  const { showtimeId, hallName, showtime, pricePerSeat } = route.params || {};
 
   const [seats, setSeats] = useState([]);
   const [selectedSeats, setSelectedSeats] = useState([]);
@@ -126,9 +126,9 @@ export default function SeatSelectionScreen({ navigation, route }) {
       showtime: route.params.showtime,
       showDate: route.params.showDate,
       selectedSeats: selectedSeats,
-      pricePerSeat: pricePerSeat,
-      totalAmount: totalPrice,
-      showtimeId: showtimeId,
+      pricePerSeat: route.params.pricePerSeat,
+      totalAmount: selectedSeats.length * route.params.pricePerSeat,
+      showtimeId: route.params.showtimeId,
       hallId: route.params.hallId,
       movieId: route.params.movieId,
     });
