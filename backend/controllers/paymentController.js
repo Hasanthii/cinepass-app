@@ -1,5 +1,7 @@
 const Payment = require('../models/Payment');
 const Booking = require('../models/Booking');
+const Seat = require('../models/Seat');
+const Showtime = require('../models/Showtime');
 
 // CREATE: processPayment - POST /api/payments/process
 exports.processPayment = async (req, res) => {
@@ -122,17 +124,32 @@ exports.refundPayment = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Only completed payments can be refunded' });
     }
 
+    const booking = await Booking.findById(payment.booking);
+    if (!booking) {
+      return res.status(404).json({ success: false, message: 'Booking not found' });
+    }
+
+    const shouldReleaseSeats = ['pending', 'confirmed'].includes(booking.bookingStatus);
+
     payment.paymentStatus = 'refunded';
     payment.refundedAt = new Date();
     payment.refundAmount = payment.amount;
     await payment.save();
 
-    // Update booking
-    await Booking.findByIdAndUpdate(payment.booking, {
-      paymentStatus: 'refunded',
-      bookingStatus: 'cancelled',
-      cancelledAt: new Date(),
-    });
+    booking.paymentStatus = 'refunded';
+    booking.bookingStatus = 'cancelled';
+    booking.cancelledAt = new Date();
+    await booking.save();
+
+    if (shouldReleaseSeats) {
+      await Seat.updateMany(
+        { _id: { $in: booking.seats } },
+        { $set: { status: 'available', bookedBy: null, bookedAt: null } }
+      );
+      await Showtime.findByIdAndUpdate(booking.showtime, {
+        $inc: { bookedSeats: -booking.numberOfSeats },
+      });
+    }
 
     res.status(200).json({
       success: true,

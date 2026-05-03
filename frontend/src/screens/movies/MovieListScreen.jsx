@@ -25,10 +25,11 @@ export default function MovieListScreen({ navigation }) {
 
   const checkRole = async () => {
     try {
-      const userDataStr = await AsyncStorage.getItem('userData');
-      if (userDataStr) {
-        const userData = JSON.parse(userDataStr);
-        setIsAdmin(userData.role === 'admin');
+      let raw = await AsyncStorage.getItem('user');
+      if (!raw) raw = await AsyncStorage.getItem('userData');
+      if (raw) {
+        const u = JSON.parse(raw);
+        setIsAdmin(u.role === 'admin');
       }
     } catch (err) {
       console.log('Error reading role', err);

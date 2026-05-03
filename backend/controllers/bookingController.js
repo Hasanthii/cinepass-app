@@ -208,6 +208,9 @@ exports.updateBookingStatus = async (req, res) => {
       booking.confirmedAt = new Date();
     } else if (bookingStatus === 'cancelled') {
       booking.cancelledAt = new Date();
+      if (booking.paymentStatus === 'paid') {
+        booking.paymentStatus = 'refunded';
+      }
       // Release seats
       await Seat.updateMany(
         { _id: { $in: booking.seats } },
@@ -235,7 +238,7 @@ exports.updateBookingStatus = async (req, res) => {
 // UPDATE: updatePaymentStatus - PUT /api/bookings/:id/payment (Admin)
 exports.updatePaymentStatus = async (req, res) => {
   try {
-    const { paymentStatus, paymentId } = req.body;
+    const { paymentStatus, paymentId, paymentMethod } = req.body;
     const booking = await Booking.findById(req.params.id);
 
     if (!booking) {
@@ -244,10 +247,16 @@ exports.updatePaymentStatus = async (req, res) => {
 
     booking.paymentStatus = paymentStatus;
     if (paymentId) booking.paymentId = paymentId;
+    if (paymentMethod && ['card', 'cash', 'online'].includes(paymentMethod)) {
+      booking.paymentMethod = paymentMethod;
+    }
 
     if (paymentStatus === 'paid') {
       booking.bookingStatus = 'confirmed';
       booking.confirmedAt = new Date();
+    } else if (paymentStatus === 'failed') {
+      booking.bookingStatus = 'pending';
+      booking.confirmedAt = null;
     }
 
     await booking.save();

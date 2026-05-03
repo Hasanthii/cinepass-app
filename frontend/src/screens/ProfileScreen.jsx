@@ -44,7 +44,7 @@ export default function ProfileScreen({ navigation }) {
                 text: 'Logout', 
                 style: 'destructive',
                 onPress: async () => {
-                    await AsyncStorage.multiRemove(['userToken', 'userData']);
+                    await AsyncStorage.multiRemove(['token', 'user', 'userToken', 'userData']);
                     navigation.reset({
                         index: 0,
                         routes: [{ name: 'Login' }],

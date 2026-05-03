@@ -12,7 +12,6 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import API from '../../services/api';
 
 export default function AdminMovieManagementScreen({ navigation }) {
@@ -54,10 +53,7 @@ export default function AdminMovieManagementScreen({ navigation }) {
           onPress: async () => {
             try {
               setDeletingId(movieId);
-              const token = await AsyncStorage.getItem('userToken');
-              await API.delete(`/movies/${movieId}`, {
-                headers: { Authorization: `Bearer ${token}` },
-              });
+              await API.delete(`/movies/${movieId}`);
               setMovies(prev => prev.filter(m => m._id !== movieId));
             } catch (err) {
               Alert.alert('Error', err.response?.data?.message || 'Failed to delete movie');

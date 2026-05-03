@@ -61,6 +61,24 @@ const MODULES = [
     iconBg: 'rgba(236,72,153,0.15)',
     route: 'AdminFeedbackDashboard',
   },
+  {
+    id: 'bookings',
+    title: 'Booking Management',
+    subtitle: 'View, confirm, cancel, delete bookings',
+    icon: 'ticket-outline',
+    iconColor: '#38bdf8',
+    iconBg: 'rgba(56,189,248,0.15)',
+    route: 'AdminBookings',
+  },
+  {
+    id: 'payments',
+    title: 'Payment History',
+    subtitle: 'All transactions and refunds',
+    icon: 'card-outline',
+    iconColor: '#a78bfa',
+    iconBg: 'rgba(167,139,250,0.15)',
+    route: 'PaymentHistory',
+  },
 ];
 
 export default function AdminProfileScreen({ navigation }) {
@@ -75,7 +93,9 @@ export default function AdminProfileScreen({ navigation }) {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const stored = await AsyncStorage.getItem('userData');
+        const stored =
+          (await AsyncStorage.getItem('user')) ||
+          (await AsyncStorage.getItem('userData'));
         if (stored) setUserData(JSON.parse(stored));
       } catch (e) {
         console.log('Failed to load user data', e);
@@ -141,7 +161,7 @@ export default function AdminProfileScreen({ navigation }) {
         text: 'Logout',
         style: 'destructive',
         onPress: async () => {
-          await AsyncStorage.multiRemove(['userToken', 'userData']);
+          await AsyncStorage.multiRemove(['token', 'user', 'userToken', 'userData']);
           navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
         },
       },
