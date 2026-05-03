@@ -77,23 +77,8 @@ export default function EditHallScreen({ route, navigation }) {
       base64: true,
     });
 
-    if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-
-      // ── Validate file type (.jpg / .jpeg / .png only) ──────────────────────
-      const ext = asset.uri.split('.').pop().toLowerCase();
-      if (!['jpg', 'jpeg', 'png'].includes(ext)) {
-        Alert.alert('Invalid File Type', 'Only JPG and PNG images are allowed.');
-        return;
-      }
-
-      // ── Validate file size (max 5 MB) ──────────────────────────────────────
-      if (asset.fileSize && asset.fileSize > 5 * 1024 * 1024) {
-        Alert.alert('File Too Large', 'Please select an image smaller than 5 MB.');
-        return;
-      }
-
-      updateForm('bannerUrl', `data:image/jpeg;base64,${asset.base64}`);
+    if (!result.canceled && result.assets[0].base64) {
+      updateForm('bannerUrl', `data:image/jpeg;base64,${result.assets[0].base64}`);
     }
   };
 
@@ -159,109 +144,109 @@ export default function EditHallScreen({ route, navigation }) {
       >
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
           <Text style={styles.label}>Hall Name *</Text>
-          <TextInput
-            style={styles.input}
-            placeholderTextColor="#a0a0a0"
-            value={form.name}
-            onChangeText={v => updateForm('name', v)}
-          />
+        <TextInput
+          style={styles.input}
+          placeholderTextColor="#a0a0a0"
+          value={form.name}
+          onChangeText={v => updateForm('name', v)}
+        />
 
-          <Text style={styles.label}>Type *</Text>
-          <View style={styles.typeContainer}>
-            {types.map(t => (
-              <TouchableOpacity
-                key={t}
-                style={[styles.typeBtn, form.type === t && styles.typeBtnActive]}
-                onPress={() => updateForm('type', t)}
-              >
-                <Text style={[styles.typeBtnText, form.type === t && styles.typeBtnTextActive]}>
-                  {t}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          <Text style={styles.label}>Capacity *</Text>
-          <TextInput
-            style={styles.input}
-            placeholderTextColor="#a0a0a0"
-            value={form.capacity}
-            onChangeText={v => updateForm('capacity', v)}
-            keyboardType="numeric"
-          />
-
-          <Text style={styles.label}>Price Per Seat *</Text>
-          <TextInput
-            style={styles.input}
-            placeholderTextColor="#a0a0a0"
-            value={form.pricePerSeat}
-            onChangeText={v => updateForm('pricePerSeat', v)}
-            keyboardType="numeric"
-          />
-
-          <Text style={styles.label}>Projection</Text>
-          <TextInput
-            style={styles.input}
-            placeholderTextColor="#a0a0a0"
-            value={form.projection}
-            onChangeText={v => updateForm('projection', v)}
-          />
-
-          <Text style={styles.label}>Sound System</Text>
-          <TextInput
-            style={styles.input}
-            placeholderTextColor="#a0a0a0"
-            value={form.sound}
-            onChangeText={v => updateForm('sound', v)}
-          />
-
-          <Text style={styles.label}>Features (comma separated)</Text>
-          <TextInput
-            style={styles.input}
-            placeholderTextColor="#a0a0a0"
-            value={form.features}
-            onChangeText={v => updateForm('features', v)}
-          />
-
-          <Text style={styles.label}>Amenities (comma separated)</Text>
-          <TextInput
-            style={styles.input}
-            placeholderTextColor="#a0a0a0"
-            value={form.amenities}
-            onChangeText={v => updateForm('amenities', v)}
-          />
-
-          <Text style={styles.label}>Sponsored Banner Image</Text>
-          {form.bannerUrl ? (
-            <View style={styles.imagePreviewContainer}>
-              <Image source={{ uri: form.bannerUrl }} style={styles.imagePreview} resizeMode="cover" />
-              <TouchableOpacity style={styles.changeImageBtn} onPress={pickImage} activeOpacity={0.8}>
-                <Ionicons name="camera-outline" size={18} color="#fff" />
-                <Text style={styles.changeImageText}>Change Image</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.removeImageBtn} onPress={() => updateForm('bannerUrl', '')} activeOpacity={0.8}>
-                <Ionicons name="trash-outline" size={18} color="#ff4444" />
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <TouchableOpacity style={styles.uploadBtn} onPress={pickImage} activeOpacity={0.8}>
-              <Ionicons name="image-outline" size={32} color="#a0a0a0" />
-              <Text style={styles.uploadBtnText}>Upload Banner Image</Text>
+        <Text style={styles.label}>Type *</Text>
+        <View style={styles.typeContainer}>
+          {types.map(t => (
+            <TouchableOpacity
+              key={t}
+              style={[styles.typeBtn, form.type === t && styles.typeBtnActive]}
+              onPress={() => updateForm('type', t)}
+            >
+              <Text style={[styles.typeBtnText, form.type === t && styles.typeBtnTextActive]}>
+                {t}
+              </Text>
             </TouchableOpacity>
-          )}
+          ))}
+        </View>
 
-          <TouchableOpacity
-            style={styles.submitBtn}
-            onPress={handleUpdate}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text style={styles.submitBtnText}>UPDATE HALL</Text>
-            )}
+        <Text style={styles.label}>Capacity *</Text>
+        <TextInput
+          style={styles.input}
+          placeholderTextColor="#a0a0a0"
+          value={form.capacity}
+          onChangeText={v => updateForm('capacity', v)}
+          keyboardType="numeric"
+        />
+
+        <Text style={styles.label}>Price Per Seat *</Text>
+        <TextInput
+          style={styles.input}
+          placeholderTextColor="#a0a0a0"
+          value={form.pricePerSeat}
+          onChangeText={v => updateForm('pricePerSeat', v)}
+          keyboardType="numeric"
+        />
+
+        <Text style={styles.label}>Projection</Text>
+        <TextInput
+          style={styles.input}
+          placeholderTextColor="#a0a0a0"
+          value={form.projection}
+          onChangeText={v => updateForm('projection', v)}
+        />
+
+        <Text style={styles.label}>Sound System</Text>
+        <TextInput
+          style={styles.input}
+          placeholderTextColor="#a0a0a0"
+          value={form.sound}
+          onChangeText={v => updateForm('sound', v)}
+        />
+
+        <Text style={styles.label}>Features (comma separated)</Text>
+        <TextInput
+          style={styles.input}
+          placeholderTextColor="#a0a0a0"
+          value={form.features}
+          onChangeText={v => updateForm('features', v)}
+        />
+
+        <Text style={styles.label}>Amenities (comma separated)</Text>
+        <TextInput
+          style={styles.input}
+          placeholderTextColor="#a0a0a0"
+          value={form.amenities}
+          onChangeText={v => updateForm('amenities', v)}
+        />
+
+        <Text style={styles.label}>Sponsored Banner Image</Text>
+        {form.bannerUrl ? (
+          <View style={styles.imagePreviewContainer}>
+            <Image source={{ uri: form.bannerUrl }} style={styles.imagePreview} resizeMode="cover" />
+            <TouchableOpacity style={styles.changeImageBtn} onPress={pickImage} activeOpacity={0.8}>
+              <Ionicons name="camera-outline" size={18} color="#fff" />
+              <Text style={styles.changeImageText}>Change Image</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.removeImageBtn} onPress={() => updateForm('bannerUrl', '')} activeOpacity={0.8}>
+              <Ionicons name="trash-outline" size={18} color="#ff4444" />
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <TouchableOpacity style={styles.uploadBtn} onPress={pickImage} activeOpacity={0.8}>
+            <Ionicons name="image-outline" size={32} color="#a0a0a0" />
+            <Text style={styles.uploadBtnText}>Upload Banner Image</Text>
           </TouchableOpacity>
-        </ScrollView>
+        )}
+
+        <TouchableOpacity
+          style={styles.submitBtn}
+          onPress={handleUpdate}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.submitBtnText}>UPDATE HALL</Text>
+          )}
+        </TouchableOpacity>
+      </ScrollView>
       </KeyboardAvoidingView>
     </View>
   );
