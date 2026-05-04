@@ -35,6 +35,23 @@ exports.getAllMovies = async (req, res) => {
   }
 };
 
+// READ ALL (ADMIN - Includes Inactive)
+exports.getAdminMovies = async (req, res) => {
+  try {
+    const movies = await Movie.find({});
+    res.status(200).json({
+      success: true,
+      count: movies.length,
+      data: movies
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message
+    });
+  }
+};
+
 // READ ONE
 exports.getMovieById = async (req, res) => {
   try {

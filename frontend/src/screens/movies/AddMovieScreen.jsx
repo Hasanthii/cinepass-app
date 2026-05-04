@@ -9,6 +9,7 @@ import {
     Alert,
     ActivityIndicator,
     StatusBar,
+    Switch,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import API from '../../services/api';
@@ -26,6 +27,7 @@ export default function AddMovieScreen({ navigation }) {
         cast: '',
         posterImage: '',
         rating: 'PG',
+        isActive: true,
     });
 
     const ratings = ['G', 'PG', 'PG-13', 'R'];
@@ -199,6 +201,17 @@ export default function AddMovieScreen({ navigation }) {
                     ))}
                 </View>
 
+                {/* Is Active Toggle */}
+                <View style={styles.switchContainer}>
+                    <Text style={styles.switchLabel}>Movie is Active (Visible to users)</Text>
+                    <Switch
+                        value={form.isActive}
+                        onValueChange={(v) => updateForm('isActive', v)}
+                        trackColor={{ false: '#3e3e3e', true: '#e50914' }}
+                        thumbColor={form.isActive ? '#ffffff' : '#a0a0a0'}
+                    />
+                </View>
+
                 {/* Submit Button */}
                 <TouchableOpacity
                     style={styles.submitBtn}
@@ -294,6 +307,22 @@ const styles = StyleSheet.create({
     },
     ratingBtnTextActive: {
         color: '#ffffff',
+    },
+    switchContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: '#1a1a2e',
+        borderRadius: 12,
+        padding: 14,
+        marginTop: 20,
+        borderWidth: 1,
+        borderColor: '#2a2a3e',
+    },
+    switchLabel: {
+        color: '#ffffff',
+        fontFamily: 'CinzelBold',
+        fontSize: 13,
     },
     submitBtn: {
         backgroundColor: '#e50914',

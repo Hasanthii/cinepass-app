@@ -5,12 +5,14 @@ const {
   getAllMovies,
   getMovieById,
   updateMovie,
-  deleteMovie
+  deleteMovie,
+  getAdminMovies
 } = require('../controllers/movieController');
 
 const { verifyToken, isAdmin } = require('../middleware/authMiddleware');
 
 router.get('/', getAllMovies);
+router.get('/admin/all', verifyToken, isAdmin, getAdminMovies);
 router.get('/:id', getMovieById);
 
 // Protected admin routes

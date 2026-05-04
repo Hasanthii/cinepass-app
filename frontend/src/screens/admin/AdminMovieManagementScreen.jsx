@@ -29,7 +29,7 @@ export default function AdminMovieManagementScreen({ navigation }) {
   const fetchMovies = async () => {
     try {
       setLoading(true);
-      const res = await API.get('/movies');
+      const res = await API.get('/movies/admin/all');
       if (res.data.success) {
         setMovies(res.data.data);
       }
@@ -79,7 +79,14 @@ export default function AdminMovieManagementScreen({ navigation }) {
       />
 
       <View style={styles.cardInfo}>
-        <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+          <Text style={styles.cardTitle} numberOfLines={1}>{item.title}</Text>
+          {!item.isActive && (
+            <View style={styles.inactiveBadge}>
+              <Text style={styles.inactiveBadgeText}>Inactive</Text>
+            </View>
+          )}
+        </View>
         <Text style={styles.cardMeta}>
           {item.genre}  •  {item.duration} min
         </Text>
@@ -268,6 +275,17 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontFamily: 'CinzelBold',
     letterSpacing: 0.5,
+  },
+  inactiveBadge: {
+    backgroundColor: '#e50914',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
+  inactiveBadgeText: {
+    color: '#fff',
+    fontSize: 9,
+    fontFamily: 'CinzelBold',
   },
   cardMeta: {
     fontSize: 11,
