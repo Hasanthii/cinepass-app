@@ -12,8 +12,55 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import API from '../../services/api';
+
+/** Max receipt image size (bytes) for online payment proof */
+const MAX_RECEIPT_BYTES = 5 * 1024 * 1024;
+
+const ALLOWED_RECEIPT_MIME = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/pjpeg',
+  'image/png',
+  'image/heic',
+  'image/heif',
+  'image/webp',
+]);
+
+/**
+ * @returns {string|null} Error message, or null if valid
+ */
+function validateReceiptAsset(asset) {
+  if (asset.fileSize != null && typeof asset.fileSize === 'number' && asset.fileSize > MAX_RECEIPT_BYTES) {
+    const mb = (asset.fileSize / (1024 * 1024)).toFixed(1);
+    return `File is too large (${mb} MB). Maximum size is 5 MB.`;
+  }
+
+  const mime = (asset.mimeType || '').toLowerCase().trim();
+  if (mime) {
+    if (!ALLOWED_RECEIPT_MIME.has(mime)) {
+      return 'Please upload a JPEG, PNG, HEIC, or WebP image.';
+    }
+    return null;
+  }
+
+  const uri = asset.uri || '';
+  const lower = uri.toLowerCase();
+  const extMatch = lower.match(/\.([a-z0-9]+)(\?|#|$)/i);
+  const ext = extMatch ? extMatch[1] : '';
+  if (['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp'].includes(ext)) {
+    return null;
+  }
+
+  // Picker was restricted to images; some URIs (e.g. iOS ph://) omit mime/extension
+  if (/^(file|content|ph|assets-library):/i.test(uri)) {
+    return null;
+  }
+
+  return 'Please upload a JPEG, PNG, HEIC, or WebP image.';
+}
 
 const COLORS = {
   background: '#0a0a1a',
@@ -100,6 +147,31 @@ export default function CheckoutScreen({ navigation, route }) {
   const handleRemovePromo = () => {
     setAppliedPromo(null);
     setPromoCode('');
+  };
+
+  const pickPaymentReceipt = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Allow photo library access to upload your payment receipt.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: false,
+      quality: 1,
+    });
+
+    if (result.canceled || !result.assets?.[0]) return;
+
+    const validationError = validateReceiptAsset(result.assets[0]);
+    if (validationError) {
+      Alert.alert('Invalid file', validationError);
+      return;
+    }
+
+    setBillUploaded(true);
+    Alert.alert('✓ Uploaded', 'Your bill has been uploaded.');
   };
 
   // ── Payment ───────────────────────────────────────────────────────────────
@@ -353,7 +425,7 @@ export default function CheckoutScreen({ navigation, route }) {
           <View style={styles.card}>
             <InputLabel label="Upload Payment Bill (Receipt)" />
             <Text style={styles.onlineNote}>
-              Transfer <Text style={{ color: COLORS.text, fontFamily: 'CinzelBold' }}>${finalAmount.toFixed(2)}</Text> and upload the transaction screenshot below.
+              Transfer <Text style={{ color: COLORS.text, fontFamily: 'CinzelBold' }}>${finalAmount.toFixed(2)}</Text> and upload the transaction screenshot below. JPEG, PNG, HEIC, or WebP, up to 5 MB.
             </Text>
             {billUploaded ? (
               <View style={styles.uploadSuccessBox}>
@@ -364,15 +436,7 @@ export default function CheckoutScreen({ navigation, route }) {
                 </TouchableOpacity>
               </View>
             ) : (
-              <TouchableOpacity
-                style={styles.uploadBtn}
-                onPress={() => {
-                  setTimeout(() => {
-                    setBillUploaded(true);
-                    Alert.alert('✓ Uploaded', 'Your bill has been uploaded.');
-                  }, 800);
-                }}
-              >
+              <TouchableOpacity style={styles.uploadBtn} onPress={pickPaymentReceipt}>
                 <Ionicons name="cloud-upload-outline" size={28} color={COLORS.muted} />
                 <Text style={styles.uploadBtnText}>Tap to Choose File</Text>
               </TouchableOpacity>
